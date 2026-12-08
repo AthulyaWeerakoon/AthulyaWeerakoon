@@ -36,7 +36,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
     {
@@ -133,7 +132,7 @@
 
     <section id="about" class="section hero">
       <div class="container">
-        <div class="hero-content glass" data-aos="fade-up" data-aos-duration="800">
+        <div class="hero-content glass" data-scroll-reveal="rise" data-scroll-range="300">
           <p class="eyebrow">Hi, welcome to my portfolio.</p>
           <h1 class="hero-title">Athulya <em>Weerakoon</em></h1>
           <p class="hero-lead">First Class Computer Science and Engineering graduate with hands-on software, DevOps, hardware, and cybersecurity experience, now aiming that versatility toward <strong>security engineering</strong>.</p>
@@ -156,27 +155,12 @@
             <a href="https://medium.com/@athulyaweerakoon" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Medium</a>
           </div>
         </div>
-        <div class="weather-card glass" data-aos="fade-up" data-aos-duration="800" data-aos-delay="100">
-          <div class="weather-adventurer">
-	    <div class="adventurer-crop">
-	      <a href="https://www.wattpad.com/user/AtleeBugs" target="_blank" rel="noopener noreferrer" aria-label="A quiet path to AtleeBugs on Wattpad">
-	        <img src="assets/images/adventurer_fire_idle.gif" alt="Pixel adventurer resting by a fire"/>
-	      </a>
-	    </div>
-	  </div>
-          <span class="weather-label">Change the weather and feel at home</span>
-          <div class="weather-options" aria-label="Weather effect">
-            <button class="weather-btn" type="button" data-weather="normal" aria-pressed="false">Clear</button>
-            <button class="weather-btn" type="button" data-weather="rain" aria-pressed="false">Rain</button>
-            <button class="weather-btn" type="button" data-weather="snow" aria-pressed="false">Snow</button>
-          </div>
-        </div>
       </div>
     </section>
 
     <section id="articles" class="section">
       <div class="container">
-        <header class="section-header" data-aos="fade-up">
+        <header class="section-header" data-scroll-reveal="rise">
           <span class="section-tag">Writing</span>
           <h2>Medium articles</h2>
         </header>
@@ -237,37 +221,37 @@
 
     <section id="projects" class="section">
       <div class="container">
-        <header class="section-header" data-aos="fade-up">
+        <header class="section-header" data-scroll-reveal="rise">
           <span class="section-tag">Work</span>
           <h2>Project highlights</h2>
         </header>
         <div class="project-grid">
-          <a href="https://github.com/AthulyaWeerakoon/reference-implementation-nextgenpsd2" target="_blank" rel="noopener noreferrer" class="project-card glass" data-aos="fade-up" data-aos-delay="0">
+          <a href="https://github.com/AthulyaWeerakoon/reference-implementation-nextgenpsd2" target="_blank" rel="noopener noreferrer" class="project-card glass" data-scroll-reveal="rise">
             <h3>OBL UK &amp; NextGenPSD2 Open Banking Toolkits</h3>
             <p>Reference implementations written to battle-test API-based WSO2 Financial Services Accelerator extensions.</p>
             <div class="tags"><span>Java</span><span>Maven</span><span>OSGi</span><span>WSO2 API Manager</span><span>WSO2 IS</span></div>
           </a>
-          <a href="https://github.com/wso2/financial-services-accelerator/pull/716" target="_blank" rel="noopener noreferrer" class="project-card glass" data-aos="fade-up" data-aos-delay="200">
+          <a href="https://github.com/wso2/financial-services-accelerator/pull/716" target="_blank" rel="noopener noreferrer" class="project-card glass" data-scroll-reveal="rise" data-scroll-lag="28">
             <h3>Consent Authorization Page</h3>
             <p>Redesigned the WSO2 FS Accelerator consent authorization module to support deeper Open Banking customization, especially for NextGenPSD2 use cases.</p>
             <div class="tags"><span>JSP</span><span>Security</span><span>OAuth2</span></div>
           </a>
-          <a href="https://github.com/AthulyaWeerakoon/ExamRegistrationUoJ" target="_blank" rel="noopener noreferrer" class="project-card glass" data-aos="fade-up" data-aos-delay="100">
+          <a href="https://github.com/AthulyaWeerakoon/ExamRegistrationUoJ" target="_blank" rel="noopener noreferrer" class="project-card glass" data-scroll-reveal="rise" data-scroll-lag="14">
             <h3>Exam Registration Portal</h3>
             <p>University exam registration with cloud deployment and GitHub Actions CI/CD.</p>
             <div class="tags"><span>ASP.NET</span><span>Blazor</span><span>AWS</span><span>Docker</span></div>
           </a>
-          <a href="https://github.com/AthulyaWeerakoon/rustic-log-furnace" target="_blank" rel="noopener noreferrer" class="project-card glass" data-aos="fade-up" data-aos-delay="100">
+          <a href="https://github.com/AthulyaWeerakoon/rustic-log-furnace" target="_blank" rel="noopener noreferrer" class="project-card glass" data-scroll-reveal="rise" data-scroll-lag="14">
             <h3>Rustic Log Furnace</h3>
             <p>A simple high performance pipelined log processor written in Rust.</p>
             <div class="tags"><span>Rust</span><span>Multi-threading</span></div>
           </a>
-          <a href="https://github.com/AthulyaWeerakoon/SinhalaConstitutionRAG" target="_blank" rel="noopener noreferrer" class="project-card glass" data-aos="fade-up" data-aos-delay="0">
+          <a href="https://github.com/AthulyaWeerakoon/SinhalaConstitutionRAG" target="_blank" rel="noopener noreferrer" class="project-card glass" data-scroll-reveal="rise">
             <h3>Sri Lankan Constitution Chatbot</h3>
             <p>RAG-based Sinhala chatbot using LLMs, Transformers, and QLoRA fine-tuning.</p>
             <div class="tags"><span>LLMs</span><span>RAG</span><span>QLoRA</span></div>
           </a>
-          <a href="https://github.com/AthulyaWeerakoon/FlappyBirdVerilog" target="_blank" rel="noopener noreferrer" class="project-card glass" data-aos="fade-up" data-aos-delay="100">
+          <a href="https://github.com/AthulyaWeerakoon/FlappyBirdVerilog" target="_blank" rel="noopener noreferrer" class="project-card glass" data-scroll-reveal="rise" data-scroll-lag="14">
             <h3>Flappy Bird on FPGA</h3>
             <p>Verilog game with VGA output on the DE2-115 development board.</p>
             <div class="tags"><span>Verilog</span><span>VGA</span><span>FPGA</span></div>
@@ -278,74 +262,91 @@
 
     <section id="experience" class="section">
       <div class="container">
-        <header class="section-header" data-aos="fade-up">
+        <header class="section-header" data-scroll-reveal="rise">
           <span class="section-tag">Career</span>
           <h2>Experience</h2>
         </header>
-        <article class="experience-card glass" data-aos="fade-up" data-aos-delay="100">
-          <div class="experience-meta">
-            <div>
-              <h3>DevOps Engineer</h3>
-              <p class="company">Virtual System Solutions · Sri Lanka</p>
+        <div class="experience-timeline" data-experience-timeline>
+          <article class="experience-entry" data-experience-entry>
+            <div class="experience-rail" aria-hidden="true">
+              <span class="experience-marker"></span>
+              <span class="experience-line"><span class="experience-line-fill"></span></span>
             </div>
-            <time datetime="2026-02">Since Feb 2026</time>
-          </div>
-          <p class="experience-intro">Contributed to automation, site reliability, observability, and consumer products at Virtual System Solutions.</p>
-          <ul>
-            <li>Wrote multi-tenancy middleware for the cloud-native ANT Enterprise Resource Planning system and containerized its deployment for reliability and scalability.</li>
-            <li>Designed and implemented centralized User and Access Management for identity handling across 10+ major consumer deployments.</li>
-            <li>Integrated log centralization and observability with Alloy, Promtail, Loki, Prometheus, and Grafana across 60+ deployments.</li>
-            <li>Automated developer-to-production deployments for 20+ projects, removing the need for manual deployments.</li>
-            <li>Designed a secure handshake flow for secure over-the-browser Add-on integration with the main product.</li>
-          </ul>
-        </article>
-        <article class="experience-card glass mt-5" data-aos="fade-up" data-aos-delay="100">
-          <div class="experience-meta">
-            <div>
-              <h3>Intern Software Engineer</h3>
-              <p class="company">WSO2 · Sri Lanka</p>
+            <div class="experience-content">
+              <header class="experience-meta">
+                <div>
+                  <h3>DevOps Engineer</h3>
+                  <p class="company">Virtual System Solutions · Sri Lanka</p>
+                </div>
+                <time datetime="2026-02">Since Feb 2026</time>
+              </header>
+              <div class="experience-details glass">
+                <p class="experience-intro">Contributed to automation, site reliability, observability, and consumer products at Virtual System Solutions.</p>
+                <ul>
+                  <li>Wrote multi-tenancy middleware for the cloud-native ANT Enterprise Resource Planning system and containerized its deployment for reliability and scalability.</li>
+                  <li>Designed and implemented centralized User and Access Management for identity handling across 10+ major consumer deployments.</li>
+                  <li>Integrated log centralization and observability with Alloy, Promtail, Loki, Prometheus, and Grafana across 60+ deployments.</li>
+                  <li>Automated developer-to-production deployments for 20+ projects, removing the need for manual deployments.</li>
+                  <li>Designed a secure handshake flow for secure over-the-browser Add-on integration with the main product.</li>
+                </ul>
+              </div>
             </div>
-            <time datetime="2025-02/2025-08">Feb 2025 — Aug 2025</time>
-          </div>
-          <p class="experience-intro">Contributed to the Financial Services Accelerator 4.0 release — Open Banking compliant extensions and core platform features.</p>
-          <ul>
-            <li>Battle-tested new Accelerator Extensions by rewriting older OBIE and NextGenPSD2 Open Banking toolkits around them.</li>
-            <li>Resolved critical and minor defects within the Accelerator platform.</li>
-            <li>Redesigned the consent authorization module to support deeper customization across Open Banking use cases, especially NextGenPSD2.</li>
-            <li>Authored technical documentation and implemented JUnit unit and Groovy integration tests.</li>
-          </ul>
-        </article>
+          </article>
+          <article class="experience-entry" data-experience-entry>
+            <div class="experience-rail" aria-hidden="true">
+              <span class="experience-marker"></span>
+            </div>
+            <div class="experience-content">
+              <header class="experience-meta">
+                <div>
+                  <h3>Intern Software Engineer</h3>
+                  <p class="company">WSO2 · Sri Lanka</p>
+                </div>
+                <time datetime="2025-02/2025-08">Feb 2025 — Aug 2025</time>
+              </header>
+              <div class="experience-details glass">
+                <p class="experience-intro">Contributed to the Financial Services Accelerator 4.0 release — Open Banking compliant extensions and core platform features.</p>
+                <ul>
+                  <li>Battle-tested new Accelerator Extensions by rewriting older OBIE and NextGenPSD2 Open Banking toolkits around them.</li>
+                  <li>Resolved critical and minor defects within the Accelerator platform.</li>
+                  <li>Redesigned the consent authorization module to support deeper customization across Open Banking use cases, especially NextGenPSD2.</li>
+                  <li>Authored technical documentation and implemented JUnit unit and Groovy integration tests.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
     <section id="skills" class="section">
       <div class="container">
-        <header class="section-header" data-aos="fade-up">
+        <header class="section-header" data-scroll-reveal="rise">
           <span class="section-tag">Expertise</span>
           <h2>Skills</h2>
         </header>
         <div class="skills-grid">
-          <div class="skill-card glass" data-aos="zoom-in" data-aos-delay="0">
+          <div class="skill-card glass" data-scroll-reveal="zoom">
             <h3>Backend &amp; Platform</h3>
             <p>Java, Python, C++, Go, PHP, Laravel, .NET, OSGi</p>
           </div>
-          <div class="skill-card glass" data-aos="zoom-in" data-aos-delay="50">
+          <div class="skill-card glass" data-scroll-reveal="zoom" data-scroll-lag="8">
             <h3>Cloud &amp; DevOps</h3>
             <p>AWS, Docker, Docker Compose, CI/CD, Grafana, Prometheus, Loki, Promtail, Alloy, Jenkins</p>
           </div>
-          <div class="skill-card glass" data-aos="zoom-in" data-aos-delay="100">
+          <div class="skill-card glass" data-scroll-reveal="zoom" data-scroll-lag="16">
             <h3>Network &amp; API Security</h3>
             <p>Open Banking security, OAuth2, API hardening, secure auth flows</p>
           </div>
-          <div class="skill-card glass" data-aos="zoom-in" data-aos-delay="150">
+          <div class="skill-card glass" data-scroll-reveal="zoom" data-scroll-lag="24">
             <h3>AI / ML</h3>
             <p>LLMs, RAG, Transformers, QLoRA</p>
           </div>
-          <div class="skill-card glass" data-aos="zoom-in" data-aos-delay="200">
+          <div class="skill-card glass" data-scroll-reveal="zoom" data-scroll-lag="32">
             <h3>Embedded Systems</h3>
             <p>C, Rust, hardware–software integration</p>
           </div>
-          <div class="skill-card glass" data-aos="zoom-in" data-aos-delay="250">
+          <div class="skill-card glass" data-scroll-reveal="zoom" data-scroll-lag="40">
             <h3>VLSI Design</h3>
             <p>FPGA development, Verilog, digital logic design</p>
           </div>
@@ -355,12 +356,12 @@
 
     <section id="education" class="section">
       <div class="container">
-        <header class="section-header" data-aos="fade-up">
+        <header class="section-header" data-scroll-reveal="rise">
           <span class="section-tag">Background</span>
           <h2>Education &amp; credentials</h2>
         </header>
         <div class="education-grid">
-          <article class="edu-card glass" data-aos="fade-right">
+          <article class="edu-card glass" data-scroll-reveal="slide-right">
             <div class="edu-meta">
               <h3>BSc Computer Science and Engineering</h3>
               <time datetime="2020-04/2025-09">Apr 2020 — Sep 2025</time>
@@ -368,11 +369,11 @@
             <p class="edu-school">University of Jaffna, Sri Lanka</p>
             <p class="edu-detail">First Class Honours · GPA 3.75</p>
           </article>
-          <article class="edu-card glass" data-aos="fade-up" data-aos-delay="100">
+          <article class="edu-card glass" data-scroll-reveal="rise" data-scroll-lag="16">
             <h3>Activities</h3>
             <p>Secretary, Computer Engineering Society (2025)</p>
           </article>
-          <article class="edu-card glass" data-aos="fade-up" data-aos-delay="200">
+          <article class="edu-card glass" data-scroll-reveal="rise" data-scroll-lag="32">
             <h3>Certifications</h3>
             <p>Google Cybersecurity Professional Certificate</p>
           </article>
@@ -391,6 +392,34 @@
       </div>
     </footer>
   </main>
+
+  <aside class="weather-panel glass" id="weather-panel" aria-label="Weather controls">
+    <button class="weather-panel-toggle" id="weather-panel-toggle" type="button" aria-controls="weather-panel-content" aria-expanded="false" aria-label="Open weather controls" title="Weather controls">
+      <span class="weather-handle-visual" aria-hidden="true">
+        <i data-lucide="cloud-sun"></i>
+      </span>
+    </button>
+    <div class="weather-panel-content" id="weather-panel-content" inert aria-hidden="true">
+      <div class="weather-adventurer">
+        <div class="adventurer-crop">
+          <a href="https://www.wattpad.com/user/AtleeBugs" target="_blank" rel="noopener noreferrer" aria-label="A quiet path to AtleeBugs on Wattpad">
+            <img src="assets/images/adventurer_fire_idle.gif" alt="Pixel adventurer resting by a fire">
+          </a>
+        </div>
+      </div>
+      <div class="weather-options" aria-label="Weather effect">
+        <button class="weather-btn" type="button" data-weather="normal" aria-label="Clear weather" title="Clear" aria-pressed="false">
+          <i data-lucide="sun" aria-hidden="true"></i>
+        </button>
+        <button class="weather-btn" type="button" data-weather="rain" aria-label="Rain weather" title="Rain" aria-pressed="false">
+          <i data-lucide="cloud-rain" aria-hidden="true"></i>
+        </button>
+        <button class="weather-btn" type="button" data-weather="snow" aria-label="Snow weather" title="Snow" aria-pressed="false">
+          <i data-lucide="snowflake" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
 
   <section class="huggy-widget" id="huggy-widget" aria-label="Huggy portfolio assistant" hidden>
     <div class="huggy-chat glass" id="huggy-chat" aria-live="polite">
@@ -418,17 +447,16 @@
     </button>
   </section>
 
-  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="scripts/globals.js"></script>
   <script src="scripts/util.js"></script>
   <script src="scripts/section-scroll.js"></script>
   <script src="scripts/backdrop-scroll-control.js"></script>
   <script src="scripts/theme-control.js"></script>
   <script src="scripts/particle-control.js"></script>
+  <script src="scripts/scroll-reveal.js"></script>
+  <script src="scripts/experience-scroll.js"></script>
   <script src="scripts/page-control.js"></script>
   <script src="scripts/huggy-chat.js"></script>
-  <script>
-    AOS.init({ duration: 700, easing: "ease-out-cubic", once: true, offset: 60 });
-  </script>
 </body>
 </html>

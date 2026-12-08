@@ -4,17 +4,77 @@ const articleCards = Array.from(document.querySelectorAll("[data-article]"));
 const articlesSeeMore = document.getElementById("articles-see-more");
 const articlesSeparator = document.getElementById("articles-separator");
 const weatherButtons = Array.from(document.querySelectorAll(".weather-btn"));
+const weatherPanel = document.getElementById("weather-panel");
+const weatherPanelToggle = document.getElementById("weather-panel-toggle");
 
 let visibleArticleCount = 5;
 let isArticleRevealRunning = false;
+let introAnimation = null;
 
 function updateIntroToggle() {
   if (!introToggle || !introExpanded) return;
 
   const isExpanded = introToggle.getAttribute("aria-expanded") === "true";
-  introExpanded.hidden = isExpanded;
   introToggle.setAttribute("aria-expanded", String(!isExpanded));
   introToggle.querySelector("span").textContent = isExpanded ? "More intro" : "Less intro";
+
+  introAnimation?.cancel();
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    introExpanded.hidden = isExpanded;
+    return;
+  }
+
+  if (!isExpanded) {
+    introExpanded.hidden = false;
+  }
+
+  const startHeight = isExpanded ? introExpanded.getBoundingClientRect().height : 0;
+  const endHeight = isExpanded ? 0 : introExpanded.scrollHeight;
+  const paragraphs = Array.from(introExpanded.querySelectorAll("p"));
+
+  introAnimation = introExpanded.animate(
+    [
+      {
+        height: `${startHeight}px`,
+        opacity: isExpanded ? 1 : 0,
+        transform: isExpanded ? "translateY(0)" : "translateY(-0.75rem)",
+      },
+      {
+        height: `${endHeight}px`,
+        opacity: isExpanded ? 0 : 1,
+        transform: isExpanded ? "translateY(-0.75rem)" : "translateY(0)",
+      },
+    ],
+    {
+      duration: isExpanded ? 360 : 520,
+      easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    },
+  );
+
+  if (!isExpanded) {
+    paragraphs.forEach((paragraph, index) => {
+      paragraph.animate(
+        [
+          { opacity: 0, transform: "translateY(0.65rem)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        {
+          duration: 380,
+          delay: 100 + index * 55,
+          easing: "ease-out",
+          fill: "both",
+        },
+      );
+    });
+  }
+
+  introAnimation.addEventListener("finish", () => {
+    if (isExpanded) {
+      introExpanded.hidden = true;
+    }
+    introAnimation = null;
+  });
 }
 
 function renderArticles() {
@@ -82,6 +142,24 @@ function renderWeatherButtons() {
   });
 }
 
+function setWeatherPanelOpen(isOpen) {
+  if (!weatherPanel || !weatherPanelToggle) return;
+  const content = document.getElementById("weather-panel-content");
+  if (content && !isOpen && content.contains(document.activeElement)) {
+    weatherPanelToggle.focus();
+  }
+  weatherPanel.classList.toggle("is-open", isOpen);
+  weatherPanelToggle.setAttribute("aria-expanded", String(isOpen));
+  weatherPanelToggle.setAttribute(
+    "aria-label",
+    isOpen ? "Close weather controls" : "Open weather controls",
+  );
+  if (content) {
+    content.inert = !isOpen;
+    content.setAttribute("aria-hidden", String(!isOpen));
+  }
+}
+
 if (introToggle) {
   introToggle.addEventListener("click", updateIntroToggle);
 }
@@ -100,7 +178,26 @@ weatherButtons.forEach((button) => {
   });
 });
 
+if (weatherPanel && weatherPanelToggle) {
+  weatherPanelToggle.addEventListener("click", () => {
+    setWeatherPanelOpen(weatherPanelToggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!weatherPanel.contains(event.target)) {
+      setWeatherPanelOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setWeatherPanelOpen(false);
+    }
+  });
+}
+
 window.addEventListener("themechange", renderWeatherButtons);
 
+window.lucide?.createIcons();
 renderArticles();
 renderWeatherButtons();
