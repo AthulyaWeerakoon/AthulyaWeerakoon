@@ -258,6 +258,10 @@ html.scroll-reveal-active [data-scroll-reveal] {
   color: var(--accent);
 }
 
+.mobile-medium-link {
+  display: none;
+}
+
 .topnav {
   display: flex;
   align-items: center;
@@ -441,7 +445,7 @@ html.scroll-reveal-active [data-scroll-reveal] {
 }
 
 .intro-copy {
-  margin-bottom: 1.75rem;
+  margin-bottom: 0;
 }
 
 .intro-expanded {
@@ -479,12 +483,6 @@ html.scroll-reveal-active [data-scroll-reveal] {
 
 .intro-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
-}
-
-.hero-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
 }
 
 .weather-panel {
@@ -1632,6 +1630,10 @@ html.scroll-reveal-active [data-scroll-reveal] {
   .topbar.nav-open .topnav a {
     width: 100%;
     text-align: center;
+  }
+
+  .topbar.nav-open .topnav .mobile-medium-link {
+    display: block;
   }
 
   .huggy-widget {
