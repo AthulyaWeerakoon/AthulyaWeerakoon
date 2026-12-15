@@ -60,12 +60,16 @@
     }
 
     const revealFront = window.scrollY + window.innerHeight * 0.82;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
     elements.forEach((element) => {
       const top = documentTop(element);
       const range = Number(element.dataset.scrollRange) || 260;
       const lag = Number(element.dataset.scrollLag) || 0;
-      const progress = clamp((revealFront - top - lag) / range);
+      const start = top + lag;
+      const end = Math.min(start + range, maxScroll + window.innerHeight * 0.82);
+      const compressedStart = Math.min(start, end - Math.min(range, 160));
+      const progress = clamp((revealFront - compressedStart) / Math.max(end - compressedStart, 1));
 
       setProgress(element, progress);
     });

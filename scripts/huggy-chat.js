@@ -321,7 +321,7 @@
       const section = command.slice("/navigate ".length).trim().replace(/^#/, "");
       const target = document.getElementById(section);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
         appendMessage("assistant", `Taking you to ${section}.`);
         return true;
       }
@@ -433,25 +433,61 @@
   }
 
   function openChat() {
+    if (!document.documentElement.classList.contains("scrolled")) return;
     state.open = true;
+    chat.inert = false;
+    chat.setAttribute("aria-hidden", "false");
     widget.classList.add("chat-open");
     avatar.setAttribute("aria-expanded", "true");
     avatar.setAttribute("aria-label", "Close Huggy chat");
-    window.setTimeout(() => input.focus({ preventScroll: true }), 80);
+    window.setTimeout(() => {
+      if (state.open && document.documentElement.classList.contains("scrolled")) input.focus({ preventScroll: true });
+    }, 80);
   }
 
-  function closeChat() {
+  function closeChat({ restoreFocus = true } = {}) {
+    const focusWasInChat = chat.contains(document.activeElement);
     state.open = false;
+    chat.inert = true;
+    chat.setAttribute("aria-hidden", "true");
     widget.classList.remove("chat-open");
     avatar.setAttribute("aria-expanded", "false");
     avatar.setAttribute("aria-label", "Open Huggy chat");
+    if (restoreFocus && focusWasInChat && !avatar.hidden && widget.classList.contains("huggy-visible")) avatar.focus({ preventScroll: true });
   }
 
   function showWidget() {
     state.visible = true;
     widget.hidden = false;
+    widget.setAttribute("aria-hidden", "true");
+    avatar.inert = true;
+    if (document.documentElement.classList.contains("scrolled")) revealWidget();
+  }
+
+  function revealWidget() {
+    if (!state.visible) return;
+    widget.setAttribute("aria-hidden", "false");
+    avatar.inert = false;
     requestAnimationFrame(() => widget.classList.add("huggy-visible"));
   }
+
+  function hideWidget() {
+    if (!state.visible) return;
+    if (state.open) closeChat({ restoreFocus: false });
+    if (widget.contains(document.activeElement)) {
+      const brand = document.querySelector(".brand");
+      brand?.focus({ preventScroll: true });
+    }
+    widget.classList.remove("huggy-visible");
+    widget.setAttribute("aria-hidden", "true");
+    avatar.inert = true;
+  }
+
+  const scrollStateObserver = new MutationObserver(() => {
+    if (document.documentElement.classList.contains("scrolled")) revealWidget();
+    else hideWidget();
+  });
+  scrollStateObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   function setMode(mode, status) {
     applySprite(mode);

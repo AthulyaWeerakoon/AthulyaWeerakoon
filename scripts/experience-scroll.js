@@ -22,6 +22,18 @@
   function renderTimeline() {
     framePending = false;
 
+    const markerCenters = entries.map(markerCenter);
+    entries.forEach((entry, index) => {
+      const line = entry.querySelector(".experience-line");
+      if (line) {
+        const rect = line.getBoundingClientRect();
+        const lineTop = window.scrollY + rect.top;
+        const nextCenter = markerCenters[index + 1];
+        line.style.bottom = "auto";
+        line.style.height = nextCenter ? `${Math.max(0, nextCenter - lineTop)}px` : "0px";
+      }
+    });
+
     if (reducedMotion.matches) {
       entries.forEach((entry) => {
         entry.style.setProperty("--marker-progress", 1);
@@ -33,15 +45,21 @@
     }
 
     const revealFront = window.scrollY + window.innerHeight * 0.72;
-    const markerCenters = entries.map(markerCenter);
 
     entries.forEach((entry, index) => {
       const center = markerCenters[index];
       const nextCenter = markerCenters[index + 1];
+      const line = entry.querySelector(".experience-line");
+      const lineRect = line?.getBoundingClientRect();
+      const lineTop = lineRect ? window.scrollY + lineRect.top : center;
+      if (line) {
+        line.style.bottom = "auto";
+        line.style.height = nextCenter ? `${Math.max(0, nextCenter - lineTop)}px` : "0px";
+      }
       const markerProgress = clamp((revealFront - center) / 110);
       const titleProgress = clamp((markerProgress - 0.22) / 0.7);
       const detailsProgress = clamp((revealFront - center - 82) / 190);
-      const lineStart = center + 100;
+      const lineStart = lineTop;
       const lineProgress = nextCenter
         ? clamp((revealFront - lineStart) / Math.max(nextCenter - lineStart, 1))
         : 1;

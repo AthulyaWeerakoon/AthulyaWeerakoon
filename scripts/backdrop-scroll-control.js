@@ -1,6 +1,11 @@
-var fullHeight, windowHeight, scrollTop;
+let fullHeight = 0;
+let windowHeight = 0;
+let scrollTop = 0;
+let framePending = false;
+const backdropReducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const backgroundLayers = [backgroundImg1, backgroundImg2, backgroundImg3, backgroundImg4, backgroundImg5];
+const initialBottom = backgroundLayers.map((layer) => layer?.style.bottom || "");
 
-// Initial calculation
 function updateDisplayAttributes() {
   fullHeight = Math.max(
     document.body.scrollHeight,
@@ -8,31 +13,45 @@ function updateDisplayAttributes() {
     document.body.offsetHeight,
     document.documentElement.offsetHeight,
     document.body.clientHeight,
-    document.documentElement.clientHeight
+    document.documentElement.clientHeight,
   );
-
   windowHeight = window.innerHeight || document.documentElement.clientHeight;
   scrollTop = window.scrollY || document.documentElement.scrollTop;
 }
 
-// Run at startup
-updateDisplayAttributes();
-
-window.addEventListener("resize", function() {
-  updateDisplayAttributes();
-  updateBackgroundScroll();
-});
-
+// Each layer uses its own parallax rate and offset to preserve the existing depth effect.
 function updateBackgroundScroll() {
-  scrollTop = window.scrollY || document.documentElement.scrollTop;
+  framePending = false;
+  if (backdropReducedMotionQuery.matches) {
+    backgroundLayers.forEach((layer, index) => {
+      if (layer) layer.style.bottom = initialBottom[index];
+    });
+    return;
+  }
 
-  const scrollPercent = (scrollTop / (fullHeight - windowHeight)) * 100;
-
-  backgroundImg1.style.bottom = `${(Math.min(scrollPercent - 100, 0))}%`;
-  backgroundImg2.style.bottom = `${(Math.min(0.75 * scrollPercent - 75, 0))}%`;
-  backgroundImg3.style.bottom = `${(Math.min(0.5 * scrollPercent - 50, 0) + 5)}%`;
-  backgroundImg4.style.bottom = `${(Math.min(0.25 * scrollPercent - 25, 0))}%`;
-  backgroundImg5.style.bottom = `${(Math.min(0.1 * scrollPercent - 10, 0) + 15)}%`;
+  updateDisplayAttributes();
+  const scrollableHeight = fullHeight - windowHeight;
+  const scrollPercent = scrollableHeight > 0 ? (scrollTop / scrollableHeight) * 100 : 0;
+  const offsets = [
+    Math.min(scrollPercent - 100, 0),
+    Math.min(0.75 * scrollPercent - 75, 0),
+    Math.min(0.5 * scrollPercent - 50, 0) + 5,
+    Math.min(0.25 * scrollPercent - 25, 0),
+    Math.min(0.1 * scrollPercent - 10, 0) + 15,
+  ];
+  backgroundLayers.forEach((layer, index) => {
+    if (layer) layer.style.bottom = `${offsets[index]}%`;
+  });
 }
 
-window.addEventListener("scroll", updateBackgroundScroll);
+function requestBackgroundUpdate() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(updateBackgroundScroll);
+}
+
+updateDisplayAttributes();
+window.addEventListener("resize", requestBackgroundUpdate);
+window.addEventListener("scroll", requestBackgroundUpdate, { passive: true });
+backdropReducedMotionQuery.addEventListener?.("change", requestBackgroundUpdate);
+requestBackgroundUpdate();
