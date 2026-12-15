@@ -1,161 +1,107 @@
-// Updates fog colour
+// Updates fog colour.
 function updateFog(isSlowTransition) {
-  colour = getComputedStyle(document.documentElement).getPropertyValue("--fog").trim();
-  intensityPercentage = getComputedStyle(document.documentElement).getPropertyValue("--fog-strength").trim();
-
-  const alphaPerLayer = intensityPercentage / 500.0;
+  const colour = getComputedStyle(html).getPropertyValue("--fog").trim();
+  const intensity = getComputedStyle(html).getPropertyValue("--fog-strength").trim();
+  const alphaPerLayer = intensity / 500;
   const [r, g, b] = codeToHex(colour);
-  fogLayers.forEach(layer => {
 
-    // Change transition speed
-    if (isSlowTransition) {
-      layer.style.transition = "background-color 5s ease";
-    } else {
-      layer.style.transition = "background-color 0.2s ease";
-    }
-
+  fogLayers.forEach((layer) => {
+    layer.style.transition = isSlowTransition
+      ? "background-color 5s ease"
+      : "background-color 0.2s ease";
     layer.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alphaPerLayer})`;
   });
 }
 
-// Updates background image based on colour theme
 function updateBackground(isSlowTransition) {
   let blendFraction = 0.2;
-  brightnessPercent = getComputedStyle(document.documentElement).getPropertyValue("--background-brightness").trim();
-  backgroundImgs.forEach(image => {
+  const brightness = getComputedStyle(html)
+    .getPropertyValue("--background-brightness")
+    .trim();
 
-    // Change transition speed
-    if (isSlowTransition) {
-      image.style.transition = "filter 5s ease";
-    } else {
-      image.style.transition = "filter 0.2s ease";
-    }
-
-    const colour_back = getComputedStyle(image).getPropertyValue("--layer-back").trim();
-    const colour_front = getComputedStyle(image).getPropertyValue("--layer-front").trim();
-    image.style.filter = grayScaleAndRecolourFilter(blendColors(colour_front, colour_back, blendFraction), brightnessPercent);
+  backgroundImgs.forEach((image) => {
+    image.style.transition = isSlowTransition
+      ? "filter 5s ease"
+      : "filter 0.2s ease";
+    const back = getComputedStyle(image).getPropertyValue("--layer-back").trim();
+    const front = getComputedStyle(image).getPropertyValue("--layer-front").trim();
+    image.style.filter = grayScaleAndRecolourFilter(
+      blendColors(front, back, blendFraction),
+      brightness,
+    );
     blendFraction += 0.2;
   });
 }
 
-// Switch theme class
 function switchThemeClass(newTheme) {
-  themes.forEach((theme) => {
-    if (theme == newTheme) {
-      html.classList.add(newTheme);
-    } else {
-      html.classList.remove(theme);
-    }
-  });
+  themes.forEach((name) => html.classList.toggle(name, name === newTheme));
 }
 
-// Updates mode and theme
 function updateModeAndTheme(isSlowTransition) {
-  if (!themes.includes(theme)) {
-    theme = themes[0];
-    updateModeAndTheme(isSlowTransition);
-    return;
-  }
-
-  // Set theme effects
+  if (!themes.includes(theme)) theme = "normal";
+  if (mode !== "dark" && mode !== "light") mode = "light";
   switchThemeClass(theme);
-  
-  switch (mode) {
-    case "dark":
-      html.classList.add("dark");
-      break;
-    case "light":
-      html.classList.remove("dark");
-      break;
-    default:
-      // Fix inconsistent modes
-      mode = "dark";
-      updateModeAndTheme(isSlowTransition);
-  }
-
-  // Update background
+  html.classList.toggle("dark", mode === "dark");
   updateBackground(isSlowTransition);
   updateFog(isSlowTransition);
-
   window.dispatchEvent(new CustomEvent("themechange", { detail: { theme, mode } }));
 }
 
-// Initialize theme from localStorage or system preference
+function seasonalThemeForMonth(month) {
+  if ([9, 10, 11].includes(month)) return "snow";
+  if ([2, 3, 4, 5, 6].includes(month)) return "rain";
+  return "normal";
+}
+
+function randomSeasonalTheme(month, random = Math.random) {
+  const season = seasonalThemeForMonth(month);
+  const value = random();
+  if (season === "snow") return value < 0.65 ? "snow" : value < 0.85 ? "rain" : "normal";
+  if (season === "rain") return value < 0.55 ? "rain" : value < 0.95 ? "normal" : "snow";
+  return value < 0.60 ? "normal" : value < 0.95 ? "rain" : "snow";
+}
+
+function setAutomaticTheme(nextTheme) {
+  if (!themes.includes(nextTheme) || nextTheme === theme) return;
+  theme = nextTheme;
+  updateModeAndTheme(true);
+}
+
+function readPreference(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function savePreference(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage may be unavailable; the in-memory choice still applies.
+  }
+}
+
+// Load persisted mode, but derive weather from the current month on every page load.
 function initTheme() {
-  // Restore mode
-  const savedMode = localStorage.getItem("mode");
-  const systemMode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  mode = savedMode || systemMode;
+  const savedMode = readPreference("mode");
+  const systemMode = window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+  mode = savedMode === "dark" || savedMode === "light" ? savedMode : systemMode;
 
-  // Restore theme
-  theme = localStorage.getItem("theme") || getSeasonalTheme();
-
+  theme = seasonalThemeForMonth(new Date().getMonth());
   updateModeAndTheme(false);
+  window.setInterval(() => setAutomaticTheme(randomSeasonalTheme(new Date().getMonth())), 30000);
   init = false;
 }
 
-// Toggle theme
 function toggleMode() {
-  const isDark = html.classList.contains("dark");
-
-  if (isDark) {
-    mode = "light";
-    localStorage.setItem("mode", "light");
-  } else {
-    mode = "dark";
-    localStorage.setItem("mode", "dark");
-  }
-
+  mode = mode === "dark" ? "light" : "dark";
+  savePreference("mode", mode);
   updateModeAndTheme(false);
 }
 
-// Initialize theme on page load
-initTheme()
-
-// Seasonal theme from likelihood
-function getSeasonalTheme() {
-  const month = new Date().getMonth();
-
-  let weights;
-
-  if (month === 11 || month === 0 || month === 1) {
-    // Winter
-    weights = {
-      snow: 0.65,
-      rain: 0.20,
-      normal: 0.15
-    };
-  } else if (month >= 5 && month <= 8) {
-    // Rainy
-    weights = {
-      rain: 0.55,
-      normal: 0.40,
-      snow: 0.05
-    };
-  } else {
-    // Spring / autumn
-    weights = {
-      normal: 0.60,
-      rain: 0.35,
-      snow: 0.05
-    };
-  }
-
-  return weightedRandom(weights);
-}
-
-
-// Add click event listener to theme toggle button
-if (themeToggle) {
-  themeToggle.addEventListener("click", toggleMode)
-}
-
-// Automatic theme switch
-setInterval(() => {
-  theme = getSeasonalTheme();
-  updateModeAndTheme(true);
-
-  // Store theme
-  localStorage.setItem("theme", theme);
-}, 30000);
-
+initTheme();
+themeToggle?.addEventListener("click", toggleMode);

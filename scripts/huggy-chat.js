@@ -2,6 +2,8 @@
   const API_BASE = (window.HUGGY_API_BASE || "https://huggy-worker.athulyaweerakoon.workers.dev/api/huggy").replace(/\/+$/, "");
   const STORAGE_KEY = "huggy.chat.v1";
   const DAILY_GRACE_MS = 60 * 1000;
+  const WAKE_BACKOFF_MS = [2000, 4000, 8000, 15000, 30000, 60000];
+  const MAX_WAKEUP_WAIT_MS = 12 * 60 * 1000;
   const MAX_VISIBLE_PAIRS = 40;
   const SPRITES = {
     asleep: "assets/images/huggy-asleep.png",
@@ -84,30 +86,88 @@
   wakeup();
 
   async function wakeup() {
-    try {
-      const payload = await postJson("wakeup", {});
-      showWidget();
+    setMode("asleep", "Waking up...");
+    setDisabled(true);
+    const startedAt = Date.now();
+    let attempt = 0;
 
-      if (isDailyQuotaPayload(payload)) {
-        enterSleepingQuota(payload.reply || quotaReply());
+    while (Date.now() - startedAt < MAX_WAKEUP_WAIT_MS) {
+      try {
+        const payload = await postJson("wakeup", {});
+
+        if (isDailyQuotaPayload(payload)) {
+          showWidget();
+          enterSleepingQuota(payload.reply || quotaReply());
+          return;
+        }
+
+        if (isWakeupPendingPayload(payload)) {
+          const backoff = WAKE_BACKOFF_MS[Math.min(attempt, WAKE_BACKOFF_MS.length - 1)];
+          const serverDelay = Number(payload.retry_after_seconds || payload?.metadata?.retry_after_seconds || 0) * 1000;
+          const delay = Math.min(60000, Math.max(backoff, serverDelay));
+          attempt += 1;
+          await wait(delay);
+          continue;
+        }
+
+        if (!payload.ready) {
+          const error = new Error(payload.error || payload?.metadata?.error || "wakeup_failed");
+          error.terminal = isTerminalWakeupFailure(payload);
+          throw error;
+        }
+
+        const greeting = payload.reply || "Huggy is awake and ready to answer.";
+        state.dailyQuota = false;
+        state.dailyGraceUntil = 0;
+        state.lastQuotaReply = "";
+        ensureAssistantGreeting(greeting);
+        setMode(
+          state.hasAskedQuestion ? "standing" : "waving",
+          state.hasAskedQuestion ? "Ready" : "Hi there",
+        );
+        setDisabled(false);
+        saveState();
+        showWidget();
         return;
+      } catch (error) {
+        if (error?.terminal) {
+          break;
+        }
+        const backoff = WAKE_BACKOFF_MS[Math.min(attempt, WAKE_BACKOFF_MS.length - 1)];
+        attempt += 1;
+        if (Date.now() - startedAt + backoff < MAX_WAKEUP_WAIT_MS) {
+          await wait(backoff);
+          continue;
+        }
+        break;
       }
-
-      const greeting = payload.reply || "Huggy is awake and ready to answer.";
-      state.dailyQuota = false;
-      state.dailyGraceUntil = 0;
-      state.lastQuotaReply = "";
-      ensureAssistantGreeting(greeting);
-      setMode(state.hasAskedQuestion ? "standing" : "waving", state.hasAskedQuestion ? "Ready" : "Hi there");
-      setDisabled(false);
-      saveState();
-    } catch (error) {
-      showWidget();
-      ensureAssistantGreeting("Huggy is having trouble waking up right now. Very free-tier of him.");
-      setMode("sitting", "Offline-ish");
-      setDisabled(true);
-      saveState();
     }
+
+    // Stay hidden when startup fails. Huggy should only appear once ready or
+    // when the Worker explicitly reports that this visitor's daily quota is spent.
+    setDisabled(true);
+  }
+
+  function isWakeupPendingPayload(payload) {
+    return (
+      payload?.http_status === 202 ||
+      payload?.waking === true ||
+      payload?.metadata?.error === "upstream_waking"
+    );
+  }
+
+  function isTerminalWakeupFailure(payload) {
+    const upstreamStatus = Number(payload?.status || payload?.metadata?.upstream_status || 0);
+    const transientStatuses = [408, 425, 429, 502, 503, 504];
+    return (
+      (upstreamStatus >= 400 && !transientStatuses.includes(upstreamStatus)) ||
+      (payload?.backend_refused === true && !isWakeupPendingPayload(payload)) ||
+      payload?.metadata?.error === "missing_or_invalid_cloudflare_secret_header"
+    );
+  }
+
+  function wait(delayMs) {
+    return new Promise((resolve) => window.setTimeout(resolve, delayMs));
   }
 
   async function handleSubmit(event) {
@@ -261,7 +321,7 @@
       const section = command.slice("/navigate ".length).trim().replace(/^#/, "");
       const target = document.getElementById(section);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
         appendMessage("assistant", `Taking you to ${section}.`);
         return true;
       }
@@ -315,8 +375,19 @@
       body: JSON.stringify(body),
     });
     const text = await response.text();
-    const payload = text ? JSON.parse(text) : {};
+    let payload = {};
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = { error: "invalid_backend_response", body: text };
+      }
+    }
     payload.http_status = response.status;
+    const retryAfter = Number.parseInt(response.headers.get("retry-after"), 10);
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+      payload.retry_after_seconds = retryAfter;
+    }
     return payload;
   }
 
@@ -362,25 +433,61 @@
   }
 
   function openChat() {
+    if (!document.documentElement.classList.contains("scrolled")) return;
     state.open = true;
+    chat.inert = false;
+    chat.setAttribute("aria-hidden", "false");
     widget.classList.add("chat-open");
     avatar.setAttribute("aria-expanded", "true");
     avatar.setAttribute("aria-label", "Close Huggy chat");
-    window.setTimeout(() => input.focus({ preventScroll: true }), 80);
+    window.setTimeout(() => {
+      if (state.open && document.documentElement.classList.contains("scrolled")) input.focus({ preventScroll: true });
+    }, 80);
   }
 
-  function closeChat() {
+  function closeChat({ restoreFocus = true } = {}) {
+    const focusWasInChat = chat.contains(document.activeElement);
     state.open = false;
+    chat.inert = true;
+    chat.setAttribute("aria-hidden", "true");
     widget.classList.remove("chat-open");
     avatar.setAttribute("aria-expanded", "false");
     avatar.setAttribute("aria-label", "Open Huggy chat");
+    if (restoreFocus && focusWasInChat && !avatar.hidden && widget.classList.contains("huggy-visible")) avatar.focus({ preventScroll: true });
   }
 
   function showWidget() {
     state.visible = true;
     widget.hidden = false;
+    widget.setAttribute("aria-hidden", "true");
+    avatar.inert = true;
+    if (document.documentElement.classList.contains("scrolled")) revealWidget();
+  }
+
+  function revealWidget() {
+    if (!state.visible) return;
+    widget.setAttribute("aria-hidden", "false");
+    avatar.inert = false;
     requestAnimationFrame(() => widget.classList.add("huggy-visible"));
   }
+
+  function hideWidget() {
+    if (!state.visible) return;
+    if (state.open) closeChat({ restoreFocus: false });
+    if (widget.contains(document.activeElement)) {
+      const brand = document.querySelector(".brand");
+      brand?.focus({ preventScroll: true });
+    }
+    widget.classList.remove("huggy-visible");
+    widget.setAttribute("aria-hidden", "true");
+    avatar.inert = true;
+  }
+
+  const scrollStateObserver = new MutationObserver(() => {
+    if (document.documentElement.classList.contains("scrolled")) revealWidget();
+    else hideWidget();
+  });
+  scrollStateObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   function setMode(mode, status) {
     applySprite(mode);

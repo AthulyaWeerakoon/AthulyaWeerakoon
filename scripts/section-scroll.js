@@ -1,43 +1,121 @@
-const navLinks = document.querySelectorAll('.topnav a[href^="#"]');
-const sections = document.querySelectorAll('section[id]');
-const topbar = document.querySelector('.topbar');
-const navToggle = document.querySelector('.nav-toggle');
+const navLinks = Array.from(document.querySelectorAll('.topnav a[href^="#"]'));
+const sections = Array.from(document.querySelectorAll('main section[id], footer[id]'));
+const topbar = document.querySelector(".topbar");
+const navToggle = document.querySelector(".nav-toggle");
+const navigation = document.getElementById("primary-navigation");
+const navMobileQuery = window.matchMedia("(max-width: 768px)");
 
-navLinks.forEach((link) => {
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    const target = document.querySelector(link.getAttribute('href'));
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    topbar?.classList.remove('nav-open');
-    navToggle?.setAttribute('aria-expanded', 'false');
-  });
-});
+document.documentElement.classList.replace("no-js", "js");
+
+function setMenuOpen(isOpen, { restoreFocus = false, focusFirstLink = false } = {}) {
+  if (!topbar || !navToggle || !navigation) return;
+  const open = isOpen && navMobileQuery.matches;
+  const focusWasInNavigation = navigation.contains(document.activeElement);
+  topbar.classList.toggle("nav-open", open);
+  navToggle.setAttribute("aria-expanded", String(open));
+  navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  navigation.inert = navMobileQuery.matches && !open;
+
+  if (open && focusFirstLink) navLinks[0]?.focus();
+  else if (restoreFocus || (!open && navMobileQuery.matches && focusWasInNavigation)) navToggle.focus();
+  updateNavVisibility();
+}
 
 function updateNavHighlight() {
   let activeId = sections[0]?.id;
-
   sections.forEach((section) => {
-    const rect = section.getBoundingClientRect();
-    if (rect.top <= window.innerHeight * 0.35) {
+    if (section.getBoundingClientRect().top <= window.innerHeight * 0.35) {
       activeId = section.id;
     }
   });
 
   navLinks.forEach((link) => {
-    const href = link.getAttribute('href');
-    link.classList.toggle('active', href === `#${activeId}`);
+    const current = link.getAttribute("href") === `#${activeId}`;
+    link.classList.toggle("active", current);
+    if (current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
   });
 }
 
-if (navToggle && topbar) {
-  navToggle.addEventListener('click', () => {
-    const isOpen = topbar.classList.toggle('nav-open');
-    navToggle.setAttribute('aria-expanded', String(isOpen));
-  });
+function updateNavVisibility() {
+  const root = document.documentElement;
+  const focusedWithinTopbar = !!topbar?.contains(document.activeElement);
+  const menuIsOpen = !!topbar?.classList.contains("nav-open");
+  root.classList.toggle("scrolled", window.scrollY > 24);
+  root.classList.toggle("nav-visible", window.scrollY > 24 || focusedWithinTopbar || menuIsOpen);
 }
 
-window.addEventListener('scroll', updateNavHighlight, { passive: true });
-window.addEventListener('resize', updateNavHighlight);
+navLinks.forEach((link) => {
+  link.addEventListener("click", () => {
+    // Preserve native anchor navigation and its hash/history behavior.
+    const closingMobileMenu = navMobileQuery.matches && topbar?.classList.contains("nav-open");
+    setMenuOpen(false);
+    if (closingMobileMenu) {
+      requestAnimationFrame(() => navToggle?.focus({ preventScroll: true }));
+    }
+  });
+});
+
+navToggle?.addEventListener("click", (event) => {
+  const opening = navToggle.getAttribute("aria-expanded") !== "true";
+  setMenuOpen(opening, { focusFirstLink: opening && event.detail === 0 });
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (navMobileQuery.matches && topbar?.classList.contains("nav-open") && !topbar.contains(event.target)) {
+    setMenuOpen(false);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && topbar?.classList.contains("nav-open")) {
+    setMenuOpen(false, { restoreFocus: true });
+  }
+});
+
+// Reveal the nav before keyboard users move focus into it. Only redirect the
+// initial Tab from the document body; all other sequential navigation stays native.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+
+  const navIsHidden = !document.documentElement.classList.contains("nav-visible");
+  if (!navIsHidden) return;
+
+  document.documentElement.classList.add("nav-visible");
+  if (!event.shiftKey && document.activeElement === document.body) {
+    const firstTopbarControl = topbar?.querySelector(".brand, .topbar-actions a, .topbar-actions button, .nav-toggle");
+    if (firstTopbarControl) {
+      event.preventDefault();
+      firstTopbarControl.focus({ preventScroll: true });
+      updateNavVisibility();
+    }
+  }
+}, true);
+
+topbar?.addEventListener("focusin", updateNavVisibility);
+topbar?.addEventListener("focusout", () => {
+  requestAnimationFrame(updateNavVisibility);
+});
+
+function handleViewportChange() {
+  setMenuOpen(false);
+  updateNavHighlight();
+  updateNavVisibility();
+}
+
+navMobileQuery.addEventListener?.("change", handleViewportChange);
+window.addEventListener("resize", handleViewportChange);
+window.addEventListener("scroll", () => {
+  updateNavHighlight();
+  updateNavVisibility();
+}, { passive: true });
+window.addEventListener("hashchange", updateNavVisibility);
+window.addEventListener("pageshow", () => {
+  updateNavVisibility();
+  requestAnimationFrame(updateNavVisibility);
+});
+window.addEventListener("load", () => requestAnimationFrame(updateNavVisibility));
+setMenuOpen(false);
 updateNavHighlight();
+updateNavVisibility();
+document.documentElement.classList.add("nav-enhanced");
