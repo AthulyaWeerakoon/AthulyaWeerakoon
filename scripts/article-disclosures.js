@@ -1,6 +1,6 @@
 (() => {
   const rows = [...document.querySelectorAll(".article-row")];
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)");
   const states = new Map();
   let active = null;
   let pending = null;

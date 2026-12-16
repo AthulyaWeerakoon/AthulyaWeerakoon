@@ -3,7 +3,7 @@
 
   if (elements.length === 0) return;
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)");
   let framePending = false;
 
   document.documentElement.classList.add("scroll-reveal-active");

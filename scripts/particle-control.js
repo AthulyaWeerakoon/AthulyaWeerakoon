@@ -1,6 +1,6 @@
 (() => {
   const particleLayer = document.getElementById("particle-layer");
-  const particleReducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const particleReducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)");
   let particleTimer = null;
   let activePreset = null;
   let pageHidden = false;

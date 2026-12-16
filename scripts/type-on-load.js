@@ -3,7 +3,7 @@
     const maxTimePerLetterMs = 100;
     const mistypeChance = 0.5;
     const consecutiveMistypeChance = 0.05;
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)");
     const typeOnLoads = Array.from(document.querySelectorAll(".type-on-load"));
     const states = typeOnLoads.map(el => ({ el, text: el.textContent }));
     let generation = 0;

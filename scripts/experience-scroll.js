@@ -6,7 +6,7 @@
 
   timeline.classList.add("is-scroll-enhanced");
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)");
   let framePending = false;
 
   function clamp(value) {

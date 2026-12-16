@@ -188,7 +188,7 @@ html.scroll-reveal-active [data-scroll-reveal] {
   will-change: opacity, translate, scale;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
   html.scroll-reveal-active [data-scroll-reveal] {
     opacity: 1;
     translate: none;
@@ -1809,7 +1809,7 @@ html.js:not(.scrolled) .weather-panel-toggle {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
   .weather-panel,
   .weather-handle-visual,
   .weather-btn,
@@ -1989,11 +1989,11 @@ body {
   overflow: hidden;
 }
 
-html.bio-enhanced .intro-expanded[hidden] {
+html.js .intro-expanded[hidden] {
   display: none;
 }
 
-html:not(.bio-enhanced) .intro-expanded[hidden] {
+html:not(.js) .intro-expanded[hidden] {
   display: grid;
 }
 
@@ -2051,7 +2051,7 @@ html.bio-enhanced .intro-toggle {
   transform: scaleX(1.2) rotate(180deg);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
   .hero-content { animation: none; }
   .intro-toggle svg { transition: none; }
 }
@@ -2379,12 +2379,51 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     max-height: 65vh;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Scroll controller failure fallback: keep navigation visible and weather controls reachable. */
+html.scroll-controls-fallback .topbar {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+html.scroll-controls-fallback .weather-panel {
+  position: static;
+  width: min(100% - 2rem, 38rem);
+  height: auto;
+  max-height: none;
+  margin: 2rem auto;
+  transform: none;
+  clip-path: none;
+}
+
+html.scroll-controls-fallback .weather-panel-toggle {
+  visibility: visible;
+}
+
+html.scroll-controls-fallback .weather-panel-content {
+  display: block;
+  height: auto;
+}
+
+html.scroll-controls-fallback .weather-adventurer {
+  min-height: 8rem;
+}
+
+html.scroll-controls-fallback .adventurer-crop {
+  height: 8rem;
+}
+
+html.scroll-controls-fallback .adventurer-crop img {
+  width: 12rem;
 }
 
 /* No-JS fallback */
@@ -2661,7 +2700,7 @@ a, button, summary, .project-card {
     min-height: 266px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
   .portfolio > .section, .writing-projects {
     animation: none;
   }
@@ -2919,7 +2958,7 @@ a, button, summary, .project-card {
   from { transform: translateY(0); }
   to { transform: translateY(100%); }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
   #projects .tile.is-open > .expanded {
     animation: none !important;
   }
@@ -2948,7 +2987,7 @@ a, button, summary, .project-card {
     }
   }
 }
-@media (max-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+@media (max-width: 768px) and (hover: hover) and (pointer: fine) {
   #projects .project-card.tile:not(.is-open) {
     transform: none;
     transition: none;

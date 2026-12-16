@@ -11,7 +11,7 @@
     let normalTextFallbackInstalled = false;
     let fontListenerInstalled = false;
     const mobileQuery = window.matchMedia('(max-width: 768px)');
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px)');
     let reducedMotion = reducedMotionQuery.matches;
     let mobile = mobileQuery.matches;
     let backdrop = null;
@@ -67,6 +67,7 @@
         }
     }
 
+    /* Historical randomized layout retained for reference.
     function buildGroup(groupTiles, axis, root = false) {
         if (groupTiles.length === 1) return groupTiles[0].tile;
         let sizes;
@@ -106,6 +107,28 @@
         return group;
     }
 
+    */
+
+    function buildPresetGroup(groupTiles) {
+        const tile = index => groupTiles[index].tile;
+        const group = (axis, children) => {
+            const element = document.createElement('div');
+            element.className = `tile-group--${axis}`;
+            element.append(...children);
+            return element;
+        };
+        const verticalList = tiles => tiles.length === 1
+            ? tiles[0]
+            : group('vertical', tiles);
+
+        if (groupTiles.length === 6) {
+            return group('vertical', [
+                group('horizontal', [tile(0), group('vertical', [tile(1), tile(2)])]),
+                group('horizontal', [group('vertical', [tile(3), tile(4)]), tile(5)])
+            ]);
+        }
+        return verticalList(groupTiles.map(({ tile: item }) => item));
+    }
     // Measure unclamped text in the fixed normal box, then clamp only to its available line slots.
     function fitNormalText(descriptor) {
         const { tile, normal } = descriptor;
@@ -263,7 +286,7 @@
             previous.panel.removeAttribute('role');
             previous.panel.removeAttribute('aria-labelledby');
         }
-        if (mobile && !immediate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (mobile && !immediate && !reducedMotion) {
             closing = previous;
             previous.tile.classList.add('is-closing');
             previous.panel.inert = true;
@@ -475,8 +498,7 @@
                     if (!mobile && event.pointerType !== 'touch') syncPointer({ x: event.clientX, y: event.clientY, pointerId: event.pointerId });
                 });
             }
-            const axis = gridDescriptors.length >= 2 && Math.random() < 0.5 ? 'horizontal' : 'vertical';
-            grid.replaceChildren(buildGroup(gridDescriptors, axis, true));
+            grid.replaceChildren(buildPresetGroup(gridDescriptors));
             initialized.add(grid);
             grids.add(grid);
             gridTravel.set(grid, { tx: 0, ty: 0 });

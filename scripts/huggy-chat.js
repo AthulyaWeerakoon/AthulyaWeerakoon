@@ -321,7 +321,7 @@
       const section = command.slice("/navigate ".length).trim().replace(/^#/, "");
       const target = document.getElementById(section);
       if (target) {
-        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)").matches ? "instant" : "smooth", block: "start" });
         appendMessage("assistant", `Taking you to ${section}.`);
         return true;
       }

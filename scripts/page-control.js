@@ -4,7 +4,7 @@
   const content = document.getElementById("intro-expanded");
   if (!button || !content) return;
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)");
   let animation = null;
   let transitionToken = 0;
   let targetExpanded = false;

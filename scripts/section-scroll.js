@@ -37,12 +37,20 @@ function updateNavHighlight() {
   });
 }
 
+function hasPassedFirstView() {
+  const viewportHeight = window.innerHeight;
+  const hero = document.getElementById("about");
+  const threshold = hero ? Math.max(viewportHeight, hero.getBoundingClientRect().bottom + window.scrollY) : viewportHeight;
+  return window.scrollY >= threshold;
+}
+
 function updateNavVisibility() {
   const root = document.documentElement;
+  const passedFirstView = hasPassedFirstView();
   const focusedWithinTopbar = !!topbar?.contains(document.activeElement);
   const menuIsOpen = !!topbar?.classList.contains("nav-open");
-  root.classList.toggle("scrolled", window.scrollY > 24);
-  root.classList.toggle("nav-visible", window.scrollY > 24 || focusedWithinTopbar || menuIsOpen);
+  root.classList.toggle("scrolled", passedFirstView);
+  root.classList.toggle("nav-visible", passedFirstView || focusedWithinTopbar || menuIsOpen);
 }
 
 navLinks.forEach((link) => {
@@ -115,7 +123,11 @@ window.addEventListener("pageshow", () => {
   requestAnimationFrame(updateNavVisibility);
 });
 window.addEventListener("load", () => requestAnimationFrame(updateNavVisibility));
+const hero = document.getElementById("about");
+if (hero && "ResizeObserver" in window) {
+  new ResizeObserver(updateNavVisibility).observe(hero);
+}
 setMenuOpen(false);
 updateNavHighlight();
 updateNavVisibility();
-document.documentElement.classList.add("nav-enhanced");
+document.documentElement.classList.add("scroll-controls-ready");

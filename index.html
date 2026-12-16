@@ -36,7 +36,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    document.documentElement.classList.add('js', 'nav-enhanced');
+    window.scrollControlsFallback = function () {
+      document.documentElement.classList.remove('nav-enhanced');
+      document.documentElement.classList.add('scroll-controls-fallback');
+    };
+    window.addEventListener('load', function () {
+      if (!document.documentElement.classList.contains('scroll-controls-ready')) window.scrollControlsFallback();
+    }, { once: true });
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
     {
@@ -689,7 +698,7 @@
         <div class="adventurer-crop">
           <a href="https://www.wattpad.com/user/AtleeBugs" target="_blank" rel="noopener noreferrer" aria-label="A quiet path to AtleeBugs on Wattpad">
             <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/adventurer_fire_idle_first_frame.png">
+              <source media="(prefers-reduced-motion: reduce), (max-width: 768px)" srcset="assets/images/adventurer_fire_idle_first_frame.png">
               <img src="assets/images/adventurer_fire_idle.gif" alt="Pixel adventurer resting by a fire">
             </picture>
           </a>
@@ -737,7 +746,7 @@
 
   <script src="scripts/globals.js"></script>
   <script src="scripts/util.js"></script>
-  <script src="scripts/section-scroll.js"></script>
+  <script src="scripts/section-scroll.js" onerror="window.scrollControlsFallback && window.scrollControlsFallback()"></script>
   <script src="scripts/backdrop-scroll-control.js"></script>
   <script src="scripts/theme-control.js"></script>
   <script src="scripts/particle-control.js"></script>
