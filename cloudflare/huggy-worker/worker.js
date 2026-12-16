@@ -12,6 +12,7 @@ const DEFAULT_MAX_LONG_TERM_WORDS = 360;
 const DEFAULT_COMPACT_HISTORY_WORDS = 900;
 const DEFAULT_COMPACT_TARGET_WORDS = 220;
 const DEFAULT_UPSTREAM_START_TIMEOUT_MS = 15000;
+const DEFAULT_PUBLIC_ROOT_PING_TIMEOUT_MS = 2000;
 const DEFAULT_WAKE_RETRY_AFTER_SECONDS = 3;
 
 const memoryRateLimitStore = new Map();
@@ -183,6 +184,10 @@ async function callGradioEndpoint({
   };
 
   const startUrl = `${base}/gradio_api/call/${endpoint}`;
+  if (endpoint === "wakeup") {
+    await nudgePublicSpaceRoot(upstreamBase);
+  }
+
   let startResponse;
   try {
     startResponse = await fetchWithTimeout(
@@ -259,6 +264,21 @@ async function callGradioEndpoint({
   }
 
   return { data: parseGradioEventStream(resultText) };
+}
+
+async function nudgePublicSpaceRoot(upstreamBase) {
+  try {
+    const response = await fetchWithTimeout(
+      new URL("/", upstreamBase),
+      { method: "GET", redirect: "manual" },
+      DEFAULT_PUBLIC_ROOT_PING_TIMEOUT_MS,
+    );
+    if (response.body) {
+      response.body.cancel().catch(() => {});
+    }
+  } catch {
+    // This best-effort request must never change the wakeup response.
+  }
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {

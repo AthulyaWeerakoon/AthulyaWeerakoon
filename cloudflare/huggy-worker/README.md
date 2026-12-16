@@ -96,6 +96,12 @@ with `retry-after`, and the portfolio retries with increasing delays capped at
 one minute. This avoids holding a single Cloudflare request open throughout a
 potentially long Space cold start.
 
+Before every `wakeup` Gradio POST, the Worker makes a best-effort GET to the
+Space's public homepage. It sends no secret or other credentials, has a
+2-second timeout, and may add up to 2 seconds even when the Space is already
+warm. The response is not proof that the Space is ready; failures and timeouts
+are ignored, and the authenticated wakeup POST still follows.
+
 The Worker only commits usage after Huggy returns a non-refused answer. Backend-refused responses, upstream errors, and `wakeup` do not count against the daily budget because they do not spend LLM tokens.
 
 Set the same shared secret you configured in the Hugging Face Space:
