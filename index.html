@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Athulya Weerakoon | Software Engineer Portfolio</title>
-  <meta name="description" content="Portfolio of Athulya Weerakoon, a First Class Computer Science and Engineering graduate and experienced Software / DevOps Engineer focused on security engineering, Open Banking, cloud, DevOps, AI/ML, and thoughtful software design.">
+  <title>Athulya Weerakoon | Lecturer &amp; Software Engineer</title>
+  <meta name="description" content="Athulya Weerakoon is an APIIT Sri Lanka lecturer and software engineer working in security and Open Banking, and a University of Jaffna gold medalist (2026).">
   <meta name="keywords" content="Athulya Weerakoon, AtleeBugs, software engineer, software engineering portfolio, backend engineer, security engineering, Open Banking, WSO2, DevOps, Rust, AI, machine learning, LLM, RAG, University of Jaffna, Sri Lanka, Wattpad, technical writing, fiction writing">
   <meta name="author" content="Athulya Weerakoon">
   <meta name="robots" content="index, follow">
@@ -18,15 +18,15 @@
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Athulya Weerakoon Portfolio">
-  <meta property="og:title" content="Athulya Weerakoon | Software Engineer Portfolio">
-  <meta property="og:description" content="Backend, platform, security, Open Banking, DevOps, Rust, and AI/ML projects by Athulya Weerakoon.">
+  <meta property="og:title" content="Athulya Weerakoon | Lecturer &amp; Software Engineer">
+  <meta property="og:description" content="Athulya Weerakoon is an APIIT Sri Lanka lecturer and software engineer working in security and Open Banking, and a University of Jaffna gold medalist (2026).">
   <meta property="og:url" content="https://athulyaweerakoon.xyz/">
   <meta property="og:image" content="https://athulyaweerakoon.xyz/assets/images/web-background-01.png">
   <meta property="og:image:alt" content="Atmospheric pixel-art landscape from Athulya Weerakoon's portfolio site">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Athulya Weerakoon | Software Engineer Portfolio">
-  <meta name="twitter:description" content="Software engineering portfolio covering backend systems, security, Open Banking, DevOps, Rust, AI/ML, and technical writing.">
+  <meta name="twitter:title" content="Athulya Weerakoon | Lecturer &amp; Software Engineer">
+  <meta name="twitter:description" content="Athulya Weerakoon is an APIIT Sri Lanka lecturer and software engineer working in security and Open Banking, and a University of Jaffna gold medalist (2026).">
   <meta name="twitter:image" content="https://athulyaweerakoon.xyz/assets/images/web-background-01.png">
   <meta name="twitter:image:alt" content="Atmospheric pixel-art landscape from Athulya Weerakoon's portfolio site">
   <link rel="me" href="https://github.com/AthulyaWeerakoon">
@@ -36,7 +36,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    document.documentElement.classList.add('js', 'nav-enhanced');
+    window.scrollControlsFallback = function () {
+      document.documentElement.classList.remove('nav-enhanced');
+      document.documentElement.classList.add('scroll-controls-fallback');
+    };
+    window.addEventListener('load', function () {
+      if (!document.documentElement.classList.contains('scroll-controls-ready')) window.scrollControlsFallback();
+    }, { once: true });
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
     {
@@ -45,7 +54,12 @@
       "name": "Athulya Weerakoon",
       "url": "https://athulyaweerakoon.xyz/",
       "email": "mailto:athulyaweerakoon@gmail.com",
-      "jobTitle": "Software Engineer",
+      "jobTitle": "Lecturer",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "APIIT Sri Lanka"
+      },
+      "award": "University of Jaffna — Professor A. Kumar David Gold Medal (top Computer Engineering student; 41st General Convocation, 19 October 2026)",
       "alumniOf": {
         "@type": "CollegeOrUniversity",
         "name": "University of Jaffna"
@@ -77,7 +91,7 @@
       "@type": "WebSite",
       "name": "Athulya Weerakoon Portfolio",
       "url": "https://athulyaweerakoon.xyz/",
-      "description": "Software engineering portfolio of Athulya Weerakoon, covering backend systems, security engineering, Open Banking, DevOps, Rust, AI/ML, and technical writing.",
+      "description": "Athulya Weerakoon is an APIIT Sri Lanka lecturer and software engineer working in security and Open Banking, and a University of Jaffna gold medalist (2026).",
       "inLanguage": "en"
     }
   </script>
@@ -185,7 +199,7 @@
             <h1 class="hero-title">Athulya <span class="sr-only">Weerakoon</span><em class="type-on-load" aria-hidden="true">Weerakoon</em></h1>
             <p class="hero-body intro-summary">A jack of all trades trying to master one ~</p>
             <div class="intro-expanded" id="intro-expanded" hidden>
-              <p class="hero-lead">First Class Computer Science and Engineering graduate with hands-on software, DevOps, hardware, and cybersecurity experience, now aiming that versatility toward <strong>security engineering</strong>.</p>
+              <p class="hero-lead">First Class Computer Science and Engineering graduate with hands-on software, DevOps, hardware, and cybersecurity experience, now aiming that versatility toward <strong>intelligent security engineering</strong>.</p>
               <p>I like building things that are useful, understandable, and sturdy enough to survive real users. My work has moved through Open Banking platforms at WSO2, cloud-native ERP and DevOps systems at Virtual System Solutions, FPGA games, Rust tooling, and LLM-powered applications.</p>
               <p>I care about doing things the right way, over the fast way. Before reaching for a shiny new solution, I like understanding how the current wheel works, where it wobbles, and what would actually make it roll better. I have come a long way, but the road ahead is longer yet, and that is the part I enjoy.</p>
               <p>Security engineering feels like a natural home for that mindset. I enjoy adversarial thinking: asking what can break, what can be misused, and what happens on the worst day instead of the demo day. My goal is not only to build systems that work, but systems that stay calm when the world gets inconvenient.</p>
@@ -644,7 +658,7 @@
             <p class="edu-detail">First Class Honours · GPA 3.75</p>
             <div class="edu-award">
               <h4>Professor A. Kumar David Gold Medal</h4>
-              <p>Winner of the gold medal awarded to the top of the Computer Engineering field.</p>
+              <p>Awarded by the University of Jaffna to its top Computer Engineering student at the 41st General Convocation on <time datetime="2026-10-19">19 October 2026</time>.</p>
             </div>
           </article>
           <article class="edu-card glass" data-scroll-reveal="rise" data-scroll-lag="16">
@@ -684,7 +698,7 @@
         <div class="adventurer-crop">
           <a href="https://www.wattpad.com/user/AtleeBugs" target="_blank" rel="noopener noreferrer" aria-label="A quiet path to AtleeBugs on Wattpad">
             <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/adventurer_fire_idle_first_frame.png">
+              <source media="(prefers-reduced-motion: reduce), (max-width: 768px)" srcset="assets/images/adventurer_fire_idle_first_frame.png">
               <img src="assets/images/adventurer_fire_idle.gif" alt="Pixel adventurer resting by a fire">
             </picture>
           </a>
@@ -732,7 +746,7 @@
 
   <script src="scripts/globals.js"></script>
   <script src="scripts/util.js"></script>
-  <script src="scripts/section-scroll.js"></script>
+  <script src="scripts/section-scroll.js" onerror="window.scrollControlsFallback && window.scrollControlsFallback()"></script>
   <script src="scripts/backdrop-scroll-control.js"></script>
   <script src="scripts/theme-control.js"></script>
   <script src="scripts/particle-control.js"></script>

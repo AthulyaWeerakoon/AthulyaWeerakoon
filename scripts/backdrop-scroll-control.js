@@ -2,7 +2,7 @@ let fullHeight = 0;
 let windowHeight = 0;
 let scrollTop = 0;
 let framePending = false;
-const backdropReducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const backdropReducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px)");
 const backgroundLayers = [backgroundImg1, backgroundImg2, backgroundImg3, backgroundImg4, backgroundImg5];
 const initialBottom = backgroundLayers.map((layer) => layer?.style.bottom || "");
 
