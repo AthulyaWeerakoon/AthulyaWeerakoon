@@ -102,7 +102,11 @@ function setWeatherPanelOpen(isOpen, { restoreFocus = false } = {}) {
   if (!open && weatherContent?.contains(document.activeElement)) {
     restoreFocus = true;
   }
+  const wasOpen = weatherPanel.classList.contains("is-open");
+  if (open && !wasOpen) weatherPanel.dispatchEvent(new CustomEvent("weather-panel:before-open"));
+  if (wasOpen && !open) weatherPanel.dispatchEvent(new CustomEvent("weather-panel:before-close"));
   weatherPanel.classList.toggle("is-open", open);
+  if (open !== wasOpen) weatherPanel.dispatchEvent(new CustomEvent("weather-panel:state-change", { detail: { open } }));
   weatherPanelToggle.setAttribute("aria-expanded", String(open));
   weatherPanelToggle.setAttribute(
     "aria-label",
