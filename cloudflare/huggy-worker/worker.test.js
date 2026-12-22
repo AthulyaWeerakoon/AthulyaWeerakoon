@@ -3,141 +3,167 @@ import assert from "node:assert/strict";
 import worker from "./worker.js";
 
 const env = {
-  HUGGY_SPACE_URL: "https://space.example/path/",
-  HUGGY_CLOUDFLARE_SECRET: "do-not-leak-this",
+  HUGGY_SPACE_URL: "https://atleebugs-huggy.hf.space/",
+  HUGGY_SPACE_REPO_ID: "AtleeBugs/Huggy",
+  HUGGY_CLOUDFLARE_SECRET: "test-secret",
+  HUGGY_DAILY_REQUEST_LIMIT: "100",
+  HUGGY_PUBLIC_ROOT_TIMEOUT_MS: "30",
+  HUGGY_HUB_TIMEOUT_MS: "30",
 };
 
-async function run({ responses, rejectStart, endpoint = "wakeup", kv, body: requestBody } = {}) {
+async function wake(responses, overrides = {}) {
   const calls = [];
-  const previousFetch = globalThis.fetch;
-  let index = 0;
-  globalThis.fetch = async (input, init = {}) => {
-    const url = String(input);
-    calls.push({ url, init });
-    if (rejectStart && url.includes("/gradio_api/call/")) throw rejectStart;
-    const next = responses[index++];
-    if (typeof next === "function") return next(input, init);
-    return next || new Response("", { status: 204 });
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    const next = responses.shift();
+    return typeof next === "function" ? next(url, init) : next;
   };
   try {
-    const response = await worker.fetch(new Request(`https://worker.example/api/huggy/${endpoint}`, {
+    const request = new Request("https://worker.example/api/huggy/wakeup", {
       method: "POST",
-      headers: { "content-type": "application/json", "cf-connecting-ip": "192.0.2.10" },
-      body: JSON.stringify(requestBody || (endpoint === "wakeup" ? {} : { message: "hello" })),
-    }), { ...env, ...(kv ? { HUGGY_RATE_LIMIT_KV: kv } : {}) });
+      headers: { "cf-connecting-ip": "192.0.2.9" },
+      body: "{}",
+    });
+    const response = await worker.fetch(request, { ...env, ...overrides });
     return { response, payload: await response.json(), calls };
   } finally {
-    globalThis.fetch = previousFetch;
+    globalThis.fetch = originalFetch;
   }
 }
 
-function assertPublicRoot(call) {
-  assert.equal(call.url, "https://space.example/");
-  assert.equal(call.url.includes(env.HUGGY_CLOUDFLARE_SECRET), false);
-  assert.equal(call.init.method, "GET");
-  assert.equal(call.init.redirect, "manual");
-  assert.deepEqual(Object.keys(call.init).sort(), ["method", "redirect", "signal"]);
-  assert.equal(JSON.stringify(call.init).includes(env.HUGGY_CLOUDFLARE_SECRET), false);
-}
+const root = (status = 200, body = "ok") => new Response(body, { status });
+const hub = (stage) => Response.json({ runtime: { stage } });
 
-test("wakeup GETs public root before authenticated POST and preserves pending metadata", async () => {
-  const { response, payload, calls } = await run({ responses: [
-    new Response("root", { status: 206 }),
-    new Response("warming", { status: 503, headers: { "retry-after": "7" } }),
-  ] });
-  assert.equal(response.status, 202);
-  assert.equal(response.headers.get("retry-after"), "7");
-  assert.equal(response.headers.get("x-huggy-wakeup-state"), "waking");
-  assert.equal(payload.metadata.upstream_status, 503);
-  assert.equal(calls.length, 2);
-  assertPublicRoot(calls[0]);
-  assert.match(calls[1].url, /\/gradio_api\/call\/wakeup$/);
-  assert.equal(calls[1].init.method, "POST");
-  assert.equal(calls[1].init.headers["x-huggy-secret"], env.HUGGY_CLOUDFLARE_SECRET);
-});
-
-test("root failures and timeout are ignored and authenticated POST still proceeds", async (t) => {
-  for (const root of [
-    () => { throw new TypeError("offline"); },
-    new Response("forbidden", { status: 403 }),
-    (_input, init) => new Promise((_resolve, reject) => {
-      init.signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })), { once: true });
-    }),
-  ]) {
-    await t.test(String(root), async () => {
-      const result = await run({ responses: [root, Response.json({ ready: true })] });
-      assert.equal(result.response.status, 200);
-      assert.equal(result.payload.ready, true);
-      assert.equal(result.calls.length, 2);
-      assertPublicRoot(result.calls[0]);
-      assert.match(result.calls[1].url, /\/gradio_api\/call\/wakeup$/);
-      if (String(root).includes("init.signal")) {
-        assert.equal(result.calls[0].init.signal.aborted, true);
-      }
-    });
+test("ready requires root 2xx and RUNNING Hub; checks are credential-free GETs", async () => {
+  const result = await wake([root(), hub("RUNNING")]);
+  assert.equal(result.response.status, 200);
+  assert.equal(result.payload.ready, true);
+  assert.equal(result.payload.metadata.runtime_stage, "RUNNING");
+  assert.equal(result.response.headers.get("retry-after"), null);
+  assert.deepEqual(result.calls.map((call) => call.url), [
+    "https://atleebugs-huggy.hf.space/",
+    "https://huggingface.co/api/spaces/AtleeBugs/Huggy?expand[]=runtime",
+  ]);
+  for (const call of result.calls) {
+    assert.equal(call.init.method, "GET");
+    assert.equal(call.init.redirect, "manual");
+    assert.equal(JSON.stringify(call.init).includes("test-secret"), false);
   }
 });
 
-test("start timeout and 503 do not cause a second root GET", async () => {
-  const timed = await run({ rejectStart: Object.assign(new Error("timeout"), { name: "AbortError" }) });
-  assert.equal(timed.response.status, 202);
-  assert.equal(timed.calls.length, 2);
-  assertPublicRoot(timed.calls[0]);
-  const unavailable = await run({ responses: [new Response("root"), new Response("", { status: 503 })] });
-  assert.equal(unavailable.response.status, 202);
-  assert.equal(unavailable.calls.length, 2);
-  assertPublicRoot(unavailable.calls[0]);
+test("large unused root body does not block RUNNING readiness", async () => {
+  const result = await wake([root(200, "x".repeat(70_000)), hub("RUNNING")]);
+  assert.equal(result.response.status, 200);
 });
 
-test("non-wakeup endpoints and denied wakeup quota do not GET root", async (t) => {
-  const chat = await run({ endpoint: "chat", responses: [new Response("failure", { status: 503 })] });
-  assert.equal(chat.calls.length, 1);
-  for (const status of [401, 403, 429, 502]) {
-    await t.test(`wakeup start status ${status}`, async () => {
-      const result = await run({ responses: [
-        new Response("root"),
-        new Response(JSON.stringify({ error: `upstream-${status}` }), { status }),
-      ] });
-      assert.equal(result.calls.length, 2);
-      assertPublicRoot(result.calls[0]);
-      assert.match(result.calls[1].url, /\/gradio_api\/call\/wakeup$/);
-      if (status === 401 || status === 403) {
-        assert.equal(result.response.status, 502);
-        assert.equal(result.payload.status, status);
-      } else {
-        assert.equal(result.response.status, 202);
-        assert.equal(result.payload.metadata.upstream_status, status);
-      }
-    });
+test("runtime stage mapping", async () => {
+  const cases = [
+    ["APP_STARTING", 202, "waking", true],
+    ["BUILDING", 202, "waking", true],
+    ["RUNNING_BUILDING", 202, "waking", true],
+    ["SLEEPING", 202, "wake-requested", true],
+    ["STOPPED", 202, "wake-requested", true],
+    ["PAUSED", 502, null, false],
+    ["BUILD_ERROR", 502, null, false],
+    ["odd", 202, "unknown", true],
+  ];
+  for (const [stage, status, state, waking] of cases) {
+    const result = await wake([root(), hub(stage)]);
+    assert.equal(result.response.status, status, stage);
+    assert.equal(result.payload.waking, waking, stage);
+    assert.equal(result.payload.metadata.runtime_stage, stage);
+    assert.equal(result.response.headers.get("x-huggy-wakeup-state"), state, stage);
+    assert.equal(result.response.headers.has("retry-after"), status === 202);
   }
-  const compact = await run({ endpoint: "compact-context", body: { chat_history: [{ role: "user", content: "hello" }] }, responses: [new Response("failure", { status: 503 })] });
-  assert.equal(compact.calls.length, 1);
-  const values = new Map();
-  const kv = {
-    async get(key) { return values.get(key) || null; },
-    async put(key, value) { values.set(key, JSON.parse(value)); },
-  };
-  const denied = await run({ kv: { ...kv, async get() { return { requests: 10_000, weightedWords: 10_000_000 }; } } });
+});
+
+test("missing, malformed, and unrecognized runtime status remains unknown", async () => {
+  for (const response of [Response.json({}), new Response("not-json"), hub("UNKNOWN")]) {
+    const result = await wake([root(), response]);
+    assert.equal(result.response.status, 202);
+    assert.equal(result.response.headers.get("x-huggy-wakeup-state"), "unknown");
+  }
+});
+
+test("root transient failure still checks Hub, including confirmed startup", async () => {
+  const running = await wake([root(503), hub("RUNNING")]);
+  assert.equal(running.calls.length, 2);
+  assert.equal(running.response.status, 202);
+  const starting = await wake([root(503), hub("APP_STARTING")]);
+  assert.equal(starting.response.status, 202);
+  assert.equal(starting.response.headers.get("x-huggy-wakeup-state"), "waking");
+});
+
+test("root timeout still checks Hub", async () => {
+  const timeoutRoot = (_url, init) => new Promise((_resolve, reject) => {
+    init.signal.addEventListener("abort", () => {
+      const error = new Error("aborted");
+      error.name = "AbortError";
+      reject(error);
+    }, { once: true });
+  });
+  const result = await wake([timeoutRoot, hub("APP_STARTING")], { HUGGY_PUBLIC_ROOT_TIMEOUT_MS: "5" });
+  assert.equal(result.calls.length, 2);
+  assert.equal(result.response.status, 202);
+  assert.equal(result.response.headers.get("x-huggy-wakeup-state"), "waking");
+});
+
+test("terminal root rejection wins over transient or timed-out Hub checks", async () => {
+  for (const status of [302, 404]) {
+    const transient = await wake([root(status), root(503)]);
+    assert.equal(transient.response.status, 502);
+    assert.equal(transient.payload.metadata.reason, "public_root_rejected");
+    const timeout = (_url, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener("abort", () => reject(Object.assign(new Error(), { name: "AbortError" })), { once: true });
+    });
+    const timed = await wake([root(status), timeout], { HUGGY_HUB_TIMEOUT_MS: "5" });
+    assert.equal(timed.response.status, 502);
+    assert.equal(timed.payload.metadata.reason, "public_root_rejected");
+  }
+});
+
+test("invalid configuration and quota denial make no outbound requests", async () => {
+  const invalid = await wake([], { HUGGY_SPACE_URL: "http://bad/" });
+  assert.equal(invalid.response.status, 502);
+  assert.equal(invalid.calls.length, 0);
+  const denied = await wake([], { HUGGY_DAILY_REQUEST_LIMIT: "1", HUGGY_DAILY_WEIGHTED_WORD_LIMIT: "1" });
   assert.equal(denied.response.status, 429);
   assert.equal(denied.calls.length, 0);
 });
 
-test("successful wakeup SSE follows root GET and POST; budget checks are not counted", async () => {
-  const values = new Map();
-  const kv = {
-    async get(key) { return values.get(key) || null; },
-    async put(key, value) { values.set(key, JSON.parse(value)); },
+test("Hub response is capped and body timeout is reported as hub_timeout", async () => {
+  const oversized = await wake([root(), new Response(new Uint8Array(65_537))]);
+  assert.equal(oversized.response.status, 202);
+  const stalled = () => new Response(new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([123])); },
+  }));
+  const before = Date.now();
+  const timed = await wake([root(), stalled()], { HUGGY_HUB_TIMEOUT_MS: "10" });
+  assert.equal(timed.response.status, 202);
+  assert.equal(timed.payload.metadata.reason, "hub_timeout");
+  assert.ok(Date.now() - before < 500);
+});
+
+test("chat retains authenticated Gradio POST and SSE GET behavior", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return calls.length === 1 ? Response.json({ event_id: "e" }) : new Response('data: [{"reply":"ok"}]\n');
   };
-  const result = await run({ kv, responses: [
-    new Response("root"),
-    Response.json({ event_id: "evt" }),
-    new Response('data: [{"ready":true}]\n', { status: 200 }),
-  ] });
-  assert.equal(result.payload.ready, true);
-  assert.equal(result.payload.metadata.worker_rate_limit.counted, false);
-  assert.equal(values.size, 0);
-  assert.equal(result.calls.length, 3);
-  assertPublicRoot(result.calls[0]);
-  assert.match(result.calls[1].url, /\/gradio_api\/call\/wakeup$/);
-  assert.match(result.calls[2].url, /\/evt$/);
+  try {
+    await worker.fetch(new Request("https://worker.example/api/huggy/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: "hello" }),
+    }), env);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.match(calls[0].url, /gradio_api\/call\/chat$/);
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(calls[0].init.headers["x-huggy-secret"], "test-secret");
+  assert.match(calls[1].url, /gradio_api\/call\/chat\/e$/);
+  assert.equal(calls[1].init.method, "GET");
 });
