@@ -91,6 +91,7 @@
                     if (!entry.isIntersecting || current !== generation) continue;
                     observer.unobserve(entry.target);
                     states.filter(state => state.anchor === entry.target).forEach(state => {
+                        state.el.classList.add("type-on-load-active");
                         if (state.el.textContent !== state.text) {
                             void animateState(state, current);
                         }
@@ -110,8 +111,7 @@
                 state.el.closest("p") ||
                 document.body;
             state.anchor = anchor;
-            const rect = state.el.getBoundingClientRect();
-            if (!rect.width || !rect.height || !anchor.getBoundingClientRect().width || !anchor.getBoundingClientRect().height) return;
+            if (!anchor.getBoundingClientRect().width || !anchor.getBoundingClientRect().height) return;
             state.el.textContent = "";
             if (!observedAnchors.has(anchor)) {
                 observedAnchors.add(anchor);
@@ -123,7 +123,10 @@
         generation++;
         if (observer) observer.disconnect();
         observer = null;
-        states.forEach(({ el, text }) => { el.textContent = text; });
+        states.forEach(({ el, text }) => {
+            el.textContent = text;
+            el.classList.add("type-on-load-active");
+        });
     }
     if (reducedMotionQuery.matches) showStatic();
     else startNormalTyping();
