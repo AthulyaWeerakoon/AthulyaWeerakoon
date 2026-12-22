@@ -4,8 +4,11 @@
   let particleTimer = null;
   let activePreset = null;
   let pageHidden = false;
+  const activeAnimations = new Set();
 
   function clearParticles() {
+    for (const animation of activeAnimations) animation.cancel();
+    activeAnimations.clear();
     if (particleLayer) particleLayer.replaceChildren();
   }
 
@@ -13,6 +16,51 @@
     if (particleTimer !== null) clearInterval(particleTimer);
     particleTimer = null;
     if (clear) clearParticles();
+  }
+
+  function animateParticle(particle, preset, size, duration, xError, yError) {
+    if (typeof particle.animate !== "function") return false;
+
+    try {
+      const animation = particle.animate(
+        [
+          { transform: `scale(${size})` },
+          { transform: `scale(${size}) translateX(${preset.translateXOffset + xError}px) translateY(${preset.translateYOffset + yError}px)` }
+        ],
+        { duration, easing: "linear", fill: "none" }
+      );
+      activeAnimations.add(animation);
+      let cleaned = false;
+      const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeAnimations.delete(animation);
+        particle.remove();
+      };
+      animation.onfinish = cleanup;
+      animation.oncancel = cleanup;
+      return true;
+    } catch (_) {
+      // Fall back to frame-by-frame animation when WAAPI is unavailable.
+    }
+    return false;
+  }
+
+  function animateParticleFallback(particle, preset, size, duration, xError, yError) {
+    const start = performance.now();
+    function animateFrame(time) {
+      if (!particle.isConnected || pageHidden) {
+        particle.remove();
+        return;
+      }
+      const progress = Math.min((time - start) / duration, 1);
+      const y = progress * (preset.translateYOffset + yError);
+      const x = progress * (preset.translateXOffset + xError);
+      particle.style.transform = `scale(${size}) translateX(${x}px) translateY(${y}px)`;
+      if (progress < 1) requestAnimationFrame(animateFrame);
+      else particle.remove();
+    }
+    requestAnimationFrame(animateFrame);
   }
 
   function spawnParticle(preset) {
@@ -27,22 +75,11 @@
     particleLayer.appendChild(particle);
 
     const duration = preset.durationMultiplier * (3000 + (1.5 - size) * 2000);
-    const start = performance.now();
     const xError = (0.5 - Math.random()) * preset.translateXRandom;
     const yError = (0.5 - Math.random()) * preset.translateYRandom;
-    function animateFrame(time) {
-      if (!particle.isConnected || pageHidden) {
-        particle.remove();
-        return;
-      }
-      const progress = Math.min((time - start) / duration, 1);
-      const y = progress * (preset.translateYOffset + yError);
-      const x = progress * (preset.translateXOffset + xError);
-      particle.style.transform = `scale(${size}) translateX(${x}px) translateY(${y}px)`;
-      if (progress < 1) requestAnimationFrame(animateFrame);
-      else particle.remove();
+    if (!animateParticle(particle, preset, size, duration, xError, yError)) {
+      animateParticleFallback(particle, preset, size, duration, xError, yError);
     }
-    requestAnimationFrame(animateFrame);
   }
 
   function updateParticles() {
