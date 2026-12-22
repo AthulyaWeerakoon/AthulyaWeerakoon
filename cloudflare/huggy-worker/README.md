@@ -89,18 +89,17 @@ daily weighted words per IP = about 9538
 
 The request limit matters because every answered request carries Huggy's base context, even if the visitor only types a tiny message. Weighted words count that always-included context plus the incoming payload. Payload words are retained as telemetry, while the weighted budget is the enforced token-cost estimate.
 
-Wake-up is deliberately asynchronous across the Worker and browser. A sleeping
-Hugging Face Space commonly answers the first request with `503`; the Worker
-translates transient startup responses and start-request timeouts into `202`
-with `retry-after`, and the portfolio retries with increasing delays capped at
-one minute. This avoids holding a single Cloudflare request open throughout a
-potentially long Space cold start.
+Wake-up is deliberately asynchronous across the Worker and browser. The Worker uses public GET checks for the Space root and Hugging Face runtime status; it never invokes a Gradio wake-up endpoint. Pending states return `202` with `retry-after`, and the portfolio retries with backoff.
 
-Before every `wakeup` Gradio POST, the Worker makes a best-effort GET to the
-Space's public homepage. It sends no secret or other credentials, has a
-2-second timeout, and may add up to 2 seconds even when the Space is already
-warm. The response is not proof that the Space is ready; failures and timeouts
-are ignored, and the authenticated wakeup POST still follows.
+Wake-up is a Worker-only POST endpoint: it validates `HUGGY_SPACE_URL` and
+`HUGGY_SPACE_REPO_ID`, then GETs the public Space root followed by the public
+Hugging Face Hub runtime API. Neither GET sends credentials. Readiness requires
+a usable root response and `runtime.stage` to be `RUNNING`; the Worker never
+POSTs to Gradio for wake-up. Pending responses include `retry-after`,
+`x-huggy-wakeup-state`, and `metadata.runtime_stage` / `metadata.reason`.
+Configure `HUGGY_SPACE_REPO_ID` as `owner/repo`; optional
+`HUGGY_PUBLIC_ROOT_TIMEOUT_MS` and `HUGGY_HUB_TIMEOUT_MS` default to 8000 and
+10000 milliseconds.
 
 The Worker only commits usage after Huggy returns a non-refused answer. Backend-refused responses, upstream errors, and `wakeup` do not count against the daily budget because they do not spend LLM tokens.
 

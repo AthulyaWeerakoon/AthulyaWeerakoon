@@ -6,6 +6,9 @@ compatibility_date = "2026-06-21"
 # Use the public Space URL, not the repo URL.
 # Example format: https://atleebugs-huggy.hf.space
 HUGGY_SPACE_URL = "https://atleebugs-huggy.hf.space"
+HUGGY_SPACE_REPO_ID = "AtleeBugs/Huggy"
+HUGGY_PUBLIC_ROOT_TIMEOUT_MS = "8000"
+HUGGY_HUB_TIMEOUT_MS = "10000"
 HUGGY_SECRET_HEADER = "x-huggy-secret"
 ALLOWED_ORIGIN = "https://athulyaweerakoon.xyz"
 

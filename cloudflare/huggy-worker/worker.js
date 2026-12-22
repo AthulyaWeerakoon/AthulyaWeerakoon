@@ -12,7 +12,6 @@ const DEFAULT_MAX_LONG_TERM_WORDS = 360;
 const DEFAULT_COMPACT_HISTORY_WORDS = 900;
 const DEFAULT_COMPACT_TARGET_WORDS = 220;
 const DEFAULT_UPSTREAM_START_TIMEOUT_MS = 15000;
-const DEFAULT_PUBLIC_ROOT_PING_TIMEOUT_MS = 2000;
 const DEFAULT_WAKE_RETRY_AFTER_SECONDS = 3;
 
 const memoryRateLimitStore = new Map();
@@ -99,8 +98,8 @@ export default {
       );
     }
 
-    const upstreamBase = requiredEnv(env, "HUGGY_SPACE_URL");
-    const sharedSecret = requiredEnv(env, "HUGGY_CLOUDFLARE_SECRET");
+    const upstreamBase = route.endpoint === "wakeup" ? env.HUGGY_SPACE_URL : requiredEnv(env, "HUGGY_SPACE_URL");
+    const sharedSecret = route.endpoint === "wakeup" ? "" : requiredEnv(env, "HUGGY_CLOUDFLARE_SECRET");
     const secretHeader = env.HUGGY_SECRET_HEADER || DEFAULT_SECRET_HEADER;
 
     let body = {};
@@ -132,6 +131,21 @@ export default {
       }
     }
 
+    if (route.endpoint === "wakeup") {
+      const result = await wakeupSpace(upstreamBase, env.HUGGY_SPACE_REPO_ID, env);
+      const headers = corsHeaders(allowedOrigin);
+      headers.set("content-type", "application/json; charset=utf-8");
+      if (result.status === 202) {
+        headers.set("retry-after", String(result.retryAfter));
+        headers.set("x-huggy-wakeup-state", result.state);
+      }
+      if (workerRateLimit) {
+        addWorkerRateLimitHeaders(headers, workerRateLimit);
+        attachWorkerRateLimitMetadata(result.payload, workerRateLimit);
+      }
+      return new Response(JSON.stringify(result.payload), { status: result.status, headers });
+    }
+
     const upstreamResult = await callGradioEndpoint({
       upstreamBase,
       endpoint: route.endpoint,
@@ -141,10 +155,6 @@ export default {
       startTimeoutMs: positiveInt(
         env.HUGGY_UPSTREAM_START_TIMEOUT_MS,
         DEFAULT_UPSTREAM_START_TIMEOUT_MS,
-      ),
-      wakeRetryAfterSeconds: positiveInt(
-        env.HUGGY_WAKE_RETRY_AFTER_SECONDS,
-        DEFAULT_WAKE_RETRY_AFTER_SECONDS,
       ),
     });
 
@@ -168,6 +178,76 @@ export default {
   },
 };
 
+async function wakeupSpace(spaceUrl, repoId, env) {
+  const retryAfter = positiveInt(env.HUGGY_WAKE_RETRY_AFTER_SECONDS, DEFAULT_WAKE_RETRY_AFTER_SECONDS);
+  let rootUrl;
+  try {
+    const parsed = new URL(requiredEnv({ value: spaceUrl }, "value"));
+    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".hf.space") || parsed.pathname !== "/" || parsed.search || parsed.hash) throw new Error();
+    if (typeof repoId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repoId)) throw new Error();
+    rootUrl = parsed;
+  } catch {
+    return wakeResult("terminal", "waiting", "invalid_wakeup_configuration", retryAfter, 502);
+  }
+
+  let rootUsable = false;
+  let rootTerminal = false;
+  try {
+    const root = await fetchWithTimeout(rootUrl, { method: "GET", redirect: "manual", headers: { "cache-control": "no-cache" } }, positiveInt(env.HUGGY_PUBLIC_ROOT_TIMEOUT_MS, 8000));
+    rootUsable = root.status >= 200 && root.status < 300;
+    rootTerminal = (root.status >= 300 && root.status < 400) || (root.status >= 400 && !isTransientWakeStatus(root.status));
+    if (root.body) void root.body.cancel().catch(() => {});
+  } catch { /* Still inspect Hub runtime; root failure cannot establish readiness. */ }
+
+  try {
+    const url = `https://huggingface.co/api/spaces/${repoId}?expand[]=runtime`;
+    const result = await fetchWithBodyTimeout(url, { method: "GET", redirect: "manual", headers: { "cache-control": "no-cache", accept: "application/json" } }, positiveInt(env.HUGGY_HUB_TIMEOUT_MS, 10000), 65536);
+    if (result.status >= 300 && result.status < 400 || result.status >= 400 && !isTransientWakeStatus(result.status)) return wakeResult("terminal", "waiting", "hub_rejected", retryAfter, 502);
+    if (result.status < 200 || result.status >= 300) return rootTerminal ? wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502) : wakeResult("pending", "unknown", "hub_unconfirmed", retryAfter);
+    let stage;
+    try { stage = JSON.parse(result.text)?.runtime?.stage; } catch { return rootTerminal ? wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502) : wakeResult("unknown", "unknown", "runtime_status_invalid", retryAfter); }
+    if (["PAUSED", "BUILD_ERROR", "RUNTIME_ERROR", "CONFIG_ERROR", "NO_APP_FILE"].includes(stage)) return wakeResult("terminal", "waiting", "runtime_terminal", retryAfter, 502, stage);
+    if (rootTerminal) return wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502, stage);
+    if (stage === "RUNNING" && rootUsable) return { status: 200, retryAfter, state: "waiting", payload: { reply: "Huggy is ready.", backend_refused: false, ready: true, metadata: { runtime_stage: stage, reason: "ready" } } };
+    if (["APP_STARTING", "BUILDING", "RUNNING_APP_STARTING", "RUNNING_BUILDING"].includes(stage)) return wakeResult("pending", "waking", "startup_in_progress", retryAfter, 202, stage);
+    if (["SLEEPING", "STOPPED"].includes(stage)) return wakeResult("pending", "wake-requested", "wake_requested_unconfirmed", retryAfter, 202, stage);
+    if (stage === "RUNNING" || typeof stage !== "string" || !stage) return wakeResult("unknown", "unknown", "runtime_stage_unknown", retryAfter);
+    return wakeResult("unknown", "unknown", "runtime_stage_unknown", retryAfter, 202, stage);
+  } catch (error) {
+    if (rootTerminal) return wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502);
+    return wakeResult("pending", "unknown", error?.name === "AbortError" ? "hub_timeout" : "hub_unconfirmed", retryAfter);
+  }
+}
+
+function wakeResult(kind, state, reason, retryAfter, status = 202, stage = null) {
+  const pending = status === 202;
+  return { status, state, retryAfter, payload: { reply: pending ? "Huggy is still waking up." : "Huggy is not available.", backend_refused: true, ready: false, waking: pending, ...(pending ? {} : { error: "wakeup_failed" }), metadata: { error: pending ? "upstream_waking" : "wakeup_failed", runtime_stage: stage, reason, wakeup_state: kind, ...(pending ? { retry_after_seconds: retryAfter } : {}) } } };
+}
+
+async function fetchWithBodyTimeout(url, options, timeoutMs, maxBytes) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    const reader = response.body?.getReader();
+    let text = "";
+    if (reader) {
+      controller.signal.addEventListener("abort", () => { reader.cancel().catch(() => {}); }, { once: true });
+      const decoder = new TextDecoder(); let size = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (controller.signal.aborted) { const error = new Error("hub_timeout"); error.name = "AbortError"; throw error; }
+        if (done) break;
+        size += value.byteLength;
+        if (size > maxBytes) { void reader.cancel().catch(() => {}); throw new Error("body_too_large"); }
+        text += decoder.decode(value, { stream: true });
+      }
+      text += decoder.decode();
+    }
+    return { status: response.status, text };
+  } finally { clearTimeout(timeoutId); }
+}
+
 async function callGradioEndpoint({
   upstreamBase,
   endpoint,
@@ -175,7 +255,6 @@ async function callGradioEndpoint({
   secretHeader,
   sharedSecret,
   startTimeoutMs,
-  wakeRetryAfterSeconds,
 }) {
   const base = upstreamBase.replace(/\/+$/, "");
   const headers = {
@@ -184,10 +263,6 @@ async function callGradioEndpoint({
   };
 
   const startUrl = `${base}/gradio_api/call/${endpoint}`;
-  if (endpoint === "wakeup") {
-    await nudgePublicSpaceRoot(upstreamBase);
-  }
-
   let startResponse;
   try {
     startResponse = await fetchWithTimeout(
@@ -200,15 +275,6 @@ async function callGradioEndpoint({
       startTimeoutMs,
     );
   } catch (error) {
-    if (endpoint === "wakeup" && isTransientFetchError(error)) {
-      return {
-        data: wakeupPendingPayload({
-          upstreamStatus: 0,
-          retryAfterSeconds: wakeRetryAfterSeconds,
-          reason: isTimeoutError(error) ? "upstream_start_timeout" : "upstream_unreachable",
-        }),
-      };
-    }
     return {
       data: {
         error: "upstream_start_request_failed",
@@ -220,15 +286,6 @@ async function callGradioEndpoint({
 
   const startText = await startResponse.text();
   if (!startResponse.ok) {
-    if (endpoint === "wakeup" && isTransientWakeStatus(startResponse.status)) {
-      return {
-        data: wakeupPendingPayload({
-          upstreamStatus: startResponse.status,
-          retryAfterSeconds: retryAfterSeconds(startResponse, wakeRetryAfterSeconds),
-          reason: "huggingface_space_starting",
-        }),
-      };
-    }
     return {
       data: {
         error: "upstream_start_failed",
@@ -264,21 +321,6 @@ async function callGradioEndpoint({
   }
 
   return { data: parseGradioEventStream(resultText) };
-}
-
-async function nudgePublicSpaceRoot(upstreamBase) {
-  try {
-    const response = await fetchWithTimeout(
-      new URL("/", upstreamBase),
-      { method: "GET", redirect: "manual" },
-      DEFAULT_PUBLIC_ROOT_PING_TIMEOUT_MS,
-    );
-    if (response.body) {
-      response.body.cancel().catch(() => {});
-    }
-  } catch {
-    // This best-effort request must never change the wakeup response.
-  }
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
