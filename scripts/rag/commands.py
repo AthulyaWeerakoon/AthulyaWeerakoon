@@ -169,10 +169,10 @@ def informational_link_reply(message: str, catalogue: dict | None = None) -> str
     return None
 
 
-def catalogue_prompt_block(catalogue: dict | None = None) -> str:
+def catalogue_prompt_block(catalogue: dict | None = None, *, include_wattpad: bool = True) -> str:
     catalogue = catalogue or load_catalogue()
     destinations = [f"/navigate {s}" for s in catalogue["sections"]]
-    destinations.extend(f"/open-link {x['url']}" for x in catalogue["links"])
+    destinations.extend(f"/open-link {x['url']}" for x in catalogue["links"] if include_wattpad or x["id"] != "wattpad")
     return "Approved exact commands: " + "; ".join(destinations) + ". External links require explicit open/visit/take me to/go to intent; information-only questions never open a tab. In-page section requests may use 'show me'. Use Markdown links only to exact listed URLs."
 
 

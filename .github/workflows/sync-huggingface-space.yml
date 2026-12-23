@@ -12,6 +12,7 @@ on:
       - "scripts/rag/chat_gemini.py"
       - "scripts/rag/chat_groq.py"
       - "scripts/rag/commands.py"
+      - "scripts/rag/creative_policy.py"
       - "scripts/rag/conversation.py"
       - "scripts/rag/fetch_context.py"
       - "scripts/rag/rate_limits.py"
@@ -86,6 +87,7 @@ jobs:
             scripts/rag/chat_gemini.py \
             scripts/rag/chat_groq.py \
             scripts/rag/commands.py \
+            scripts/rag/creative_policy.py \
             scripts/rag/conversation.py \
             scripts/rag/fetch_context.py \
             scripts/rag/rate_limits.py \
@@ -95,6 +97,7 @@ jobs:
           test -f /tmp/huggy-space/rag/chat_gemini.py
           test -f /tmp/huggy-space/rag/chat_groq.py
           test -f /tmp/huggy-space/rag/fetch_context.py
+          test -f /tmp/huggy-space/rag/creative_policy.py
 
           cd /tmp/huggy-space
           python - <<'PY'

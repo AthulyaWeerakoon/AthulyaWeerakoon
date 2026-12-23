@@ -16,6 +16,10 @@ This writes:
 
 Pull requests run `.github/workflows/rag-retrieval-check.yml`, which rebuilds the index into a temporary directory and runs the retrieval FAQ suite without modifying committed artifacts.
 
+## Creative Writing Disclosure
+
+Creative-writing corpus chunks are retrieved only when the current user message explicitly names Wattpad, AtleeBugs, or one of the three exact story titles. History and long-term context do not grant disclosure permission. Provider prompts omit the Wattpad catalogue entry on other turns, and candidate replies are guarded before output.
+
 ## Fetch Context
 
 ```bash

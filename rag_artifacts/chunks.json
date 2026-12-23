@@ -58,11 +58,11 @@
       "Contact And Public Links"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Contact And Public Links",
-    "text": "- Portfolio: https://athulyaweerakoon.xyz - GitHub: https://github.com/AthulyaWeerakoon - LinkedIn: https://linkedin.com/in/athulya-weerakoon - Medium: https://medium.com/@athulyaweerakoon - Wattpad: https://www.wattpad.com/user/AtleeBugs - Email: athulyaweerakoon@gmail.com",
+    "text": "- Portfolio: https://athulyaweerakoon.xyz - GitHub: https://github.com/AthulyaWeerakoon - LinkedIn: https://linkedin.com/in/athulya-weerakoon - Medium: https://medium.com/@athulyaweerakoon - Email: athulyaweerakoon@gmail.com",
     "source": "knowledge/athulya-knowledge-corpus.md",
     "start_line": 15,
     "part": 0,
-    "word_count": 18
+    "word_count": 15
   },
   {
     "id": "chunk-0005",
@@ -73,7 +73,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Education",
     "text": "- Degree: BSc Computer Science and Engineering - Institution: University of Jaffna, Sri Lanka - Period: April 2020 to September 2025 - Result: First Class Honours - GPA: 3.75 - Activity: Secretary, Computer Engineering Society in 2025 - Certification: Google Cybersecurity Professional Certificate",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 24,
+    "start_line": 23,
     "part": 0,
     "word_count": 43
   },
@@ -86,7 +86,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Teaching And Tutoring",
     "text": "Current lecturing role: Lecturer, APIIT in Sri Lanka, starting October 2026 and continuing to the present.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 34,
+    "start_line": 33,
     "part": 0,
     "word_count": 16
   },
@@ -99,7 +99,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Teaching And Tutoring",
     "text": "Tutoring summary: During university, Athulya tutored friends and juniors. Some of his tutoring recordings still circulate among juniors. His most referenced tutoring recording was on Computer Architecture, especially MIPS processor architecture, processor pipelining, pipeline registers, and parallelization techniques. This reflects his ability to explain difficult engineering concepts clearly and practically.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 36,
+    "start_line": 35,
     "part": 0,
     "word_count": 50
   },
@@ -112,7 +112,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience",
     "text": "Experience summary: Athulya is a Lecturer at APIIT in Sri Lanka from October 2026 to the present, and previously held a DevOps Engineer role at Virtual System Solutions from February to October 2026. He was an Intern Software Engineer at WSO2 in Sri Lanka from February 2025 to August 2025. At Virtual System Solutions, he contributed to automation, site reliability, observability, consumer products, cloud-native ERP deployment, IAM, deployment automation, backup management, secure add-on integration, and payment gateway integration. At WSO2, he worked in a solutions and vertical-product context around Financial Services Accelerator 4.0, Open Banking compliant extensions, OBIE and NextGenPSD2 toolkits, API-based extension points, consent authorization customization, defects, documentation, JUnit tests, and Groovy integration tests.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 40,
+    "start_line": 39,
     "part": 0,
     "word_count": 115
   },
@@ -126,7 +126,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Lecturer, APIIT, Sri Lanka",
     "text": "Period: October 2026 to present",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 44,
+    "start_line": 43,
     "part": 0,
     "word_count": 5
   },
@@ -140,7 +140,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Lecturer, APIIT, Sri Lanka",
     "text": "Portfolio page intro: Revolutionizing Higher Education in Sri Lanka.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 46,
+    "start_line": 45,
     "part": 0,
     "word_count": 9
   },
@@ -154,7 +154,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > DevOps Engineer, Virtual System Solutions (VSS), Sri Lanka",
     "text": "Period: February 2026 to October 2026. Athulya's VSS role ended in October 2026.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 50,
+    "start_line": 49,
     "part": 0,
     "word_count": 13
   },
@@ -168,7 +168,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > DevOps Engineer, Virtual System Solutions (VSS), Sri Lanka",
     "text": "Athulya contributed to automation, site reliability, observability, and consumer products offered by Virtual System Solutions.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 52,
+    "start_line": 51,
     "part": 0,
     "word_count": 15
   },
@@ -182,7 +182,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > DevOps Engineer, Virtual System Solutions (VSS), Sri Lanka",
     "text": "Key work:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 54,
+    "start_line": 53,
     "part": 0,
     "word_count": 2
   },
@@ -196,7 +196,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > DevOps Engineer, Virtual System Solutions (VSS), Sri Lanka",
     "text": "- Worked on ANT, Virtual System Solutions' base financial management product. - Worked on product lines for major customers whose names and details are not public. - Wrote multi-tenancy middleware for the cloud-native ANT Enterprise Resource Planning system and containerized its deployment for high reliability and scalability. - Designed and implemented a centralized User and Access Management solution, meaning Identity and Access Management or IAM, for identity handling across more than 10 major consumer deployments. - Adopted and integrated a system for log centralization and system observability for developers with Alloy, Promtail, Loki, Prometheus, and Grafana, covering more than 60 deployments. - Automated and refined developer-to-production deployments for more than 20 projects, eliminating the need for manual deployments. - Automated backup management and provisioning for concerned customers and built a customer portal that allowed customers to regulate storage, persistence, and",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 56,
+    "start_line": 55,
     "part": 0,
     "word_count": 140
   },
@@ -210,7 +210,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > DevOps Engineer, Virtual System Solutions (VSS), Sri Lanka",
     "text": "- Automated backup management and provisioning for concerned customers and built a customer portal that allowed customers to regulate storage, persistence, and retention of backups based on subscription packages. - Designed a secure handshake flow for secure over-the-browser Add-on integration with the main product. - Designed and implemented a payment gateway with CyberSource IPG for a ticketing system of a government event within a single day that handled more than Rs. 200K in transactions safely and optimally with 0 percent fault rate in the span of its deployment.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 56,
+    "start_line": 55,
     "part": 1,
     "word_count": 88
   },
@@ -224,7 +224,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "Period: February 2025 to August 2025",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 68,
+    "start_line": 67,
     "part": 0,
     "word_count": 6
   },
@@ -238,7 +238,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "Athulya contributed to the WSO2 Financial Services Accelerator 4.0 release, focused on Open Banking compliant extensions and core platform features.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 70,
+    "start_line": 69,
     "part": 0,
     "word_count": 20
   },
@@ -252,7 +252,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "WSO2 context: WSO2 builds base products for API management, identity and access management, integration, and developer platforms. The Solutions BU context around Athulya's work involved building vertical solutions and extensions on top of WSO2 base products, including Open Banking and Open Healthcare style solution layers.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 72,
+    "start_line": 71,
     "part": 0,
     "word_count": 45
   },
@@ -266,7 +266,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "Financial Services Accelerator context: the Financial Services Accelerator adds compliance-oriented financial services and Open Banking capabilities on top of WSO2 Identity Server and WSO2 API Manager. Athulya's work involved helping old toolkit implementations fit newer accelerator extension patterns.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 74,
+    "start_line": 73,
     "part": 0,
     "word_count": 38
   },
@@ -280,7 +280,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "Extension architecture context: the older Open Banking toolkit model used Java class and library based extension points. The newer model shifted toward API-based extension points documented through OpenAPI documents, making extension behavior easier for developers to discover and integrate. Athulya worked with versions 1.0.0 and 1.0.1 of these extension API resources, visible in WSO2's public `financial-services-accelerator` repository under `financial-services-accelerator/accelerators/fs-is/repository/resources/apis`.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 76,
+    "start_line": 75,
     "part": 0,
     "word_count": 59
   },
@@ -294,7 +294,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "Key work:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 78,
+    "start_line": 77,
     "part": 0,
     "word_count": 2
   },
@@ -308,7 +308,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "- Battle-tested the new Accelerator Extensions by rewriting the older OBIE and NextGenPSD2 Open Banking toolkits using them. - Reworked the OBIE, formerly UK, Open Banking Framework toolkit to use new API-based extension points instead of Java class based extensions. He did a majority of the OBIE framework work, while still working as part of a team. - Worked on the Berlin or NextGenPSD2 Open Banking framework and rewrote it using the new API-based extension points. - Identified an explanation gap in multi-step authorization behavior around account selection in consecutive SCAs, meaning Strong Customer Authentications, where the old toolkit implementation appeared to handle missing details incorrectly. - Resolved critical and minor defects within the Accelerator platform. - Redesigned the consent authorization module of the Financial Services Accelerator to support deeper customization across Open Banking use cases, especially NextGenPSD2. - Authored",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 80,
+    "start_line": 79,
     "part": 0,
     "word_count": 140
   },
@@ -322,7 +322,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Experience > Intern Software Engineer, WSO2, Sri Lanka",
     "text": "the consent authorization module of the Financial Services Accelerator to support deeper customization across Open Banking use cases, especially NextGenPSD2. - Authored technical documentation. - Implemented JUnit unit tests and Groovy integration tests.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 80,
+    "start_line": 79,
     "part": 1,
     "word_count": 33
   },
@@ -335,7 +335,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills",
     "text": "Programming language confidence summary: Athulya is very strong in Java because of his work with WSO2, OSGi, and WSO2 Carbon. He is also highly confident with Python for prototyping and AI work, including his research and RAG/fine-tuning projects. He has strong .NET experience from MAUI and Blazor university work. C++ was his first programming language, and he used it for an image segmentation program tested on the Lena image. He also works with Rust, Laravel, and Go: Rust came from job-preparation and personal systems interest, Laravel from Virtual System Solutions, and Go from a framework project exploring how to maintain microservices and monoliths in one codebase.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 91,
+    "start_line": 90,
     "part": 0,
     "word_count": 106
   },
@@ -349,7 +349,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Programming Languages And Frameworks",
     "text": "Direct answer for programming language questions: Athulya is familiar with Java, Python, C++, C, Rust, PHP, Laravel, Go, .NET, MAUI, Blazor, Verilog, SQL-oriented database work, JavaScript in web projects, and Groovy for WSO2 integration tests. His strongest languages are Java and Python. He is also comfortable with C++, .NET, PHP/Laravel, Rust, and Go depending on the project context.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 95,
+    "start_line": 94,
     "part": 0,
     "word_count": 58
   },
@@ -363,7 +363,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Programming Languages And Frameworks",
     "text": "Language confidence details:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 97,
+    "start_line": 96,
     "part": 0,
     "word_count": 3
   },
@@ -377,7 +377,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Programming Languages And Frameworks",
     "text": "- Java: very strong because of WSO2, OSGi, WSO2 Carbon, Open Banking toolkit work, JUnit tests, and platform extension work. - Python: highly confident for prototyping, AI work, RAG, fine-tuning, data science, and research experiments. - C++: first programming language; used for image segmentation work tested on the Lena image. - C: used in embedded systems and low-level engineering contexts. - Rust: used for systems interest, job preparation, and the Rustic Log Furnace log processing project. - PHP and Laravel: used at Virtual System Solutions. - Go: used in a framework project exploring how to maintain microservices and monoliths in one codebase. - .NET, MAUI, and Blazor: used in university and application development projects. - Verilog: used for FPGA and digital logic projects. - Groovy: used for WSO2 integration tests.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 99,
+    "start_line": 98,
     "part": 0,
     "word_count": 130
   },
@@ -391,7 +391,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Programming Languages And Frameworks",
     "text": "Backend and platform:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 110,
+    "start_line": 109,
     "part": 0,
     "word_count": 3
   },
@@ -405,7 +405,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Programming Languages And Frameworks",
     "text": "- Java - OSGi - WSO2 Carbon - Python - C++ - Go - PHP - Laravel - .NET - MAUI - Blazor",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 112,
+    "start_line": 111,
     "part": 0,
     "word_count": 23
   },
@@ -419,7 +419,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Programming Languages And Frameworks",
     "text": "Cloud and DevOps:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 124,
+    "start_line": 123,
     "part": 0,
     "word_count": 3
   },
@@ -433,7 +433,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Programming Languages And Frameworks",
     "text": "- AWS - Docker - Docker Compose - CI/CD - Grafana - Prometheus - Loki - Promtail - Alloy - Jenkins",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 126,
+    "start_line": 125,
     "part": 0,
     "word_count": 21
   },
@@ -447,7 +447,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "Direct answer for security acronym questions: Athulya understands FAPI concepts and mTLS in the context of Open Banking and API security. Athulya has IAM experience through WSO2 Identity Server, Azure Identity, centralized Identity and Access Management design, RBAC, permissions, scopes, MFA, CIBA, SSO, identity federation, SCIM, XACML, JWT validation, JWKS, introspection, LDAP, and user stores.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 139,
+    "start_line": 138,
     "part": 0,
     "word_count": 55
   },
@@ -461,7 +461,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "Security tools and ethical hacking exposure summary: Athulya has foundational ethical hacking exposure and practical familiarity with security tooling such as Metasploit, CVE tracking, Nessus, OpenCVE, Nmap, reverse engineering fundamentals, server hardening, secrets management, and network security fundamentals. This should be framed as growing security-engineering capability, not as a claim of senior penetration-testing specialization.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 141,
+    "start_line": 140,
     "part": 0,
     "word_count": 54
   },
@@ -475,7 +475,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "- Open Banking security - OAuth2 - API hardening - Secure authentication flows - Google Cybersecurity Professional Certificate - FAPI concepts - mTLS - Least privilege - Server hardening - Secrets management - WSO2 Identity Server - Azure Identity - IAM - RBAC - Permissions and scopes - MFA - CIBA - SSO - Identity federation - SCIM - XACML - JWT validation - JWKS - Introspection - LDAP and user stores - RADIUS fundamentals - Network security fundamentals - Ethical hacking fundamentals - Metasploit - CVEs - Nessus - OpenCVE - Nmap - Reverse engineering fundamentals",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 143,
+    "start_line": 142,
     "part": 0,
     "word_count": 97
   },
@@ -489,7 +489,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "AI and machine learning:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 178,
+    "start_line": 177,
     "part": 0,
     "word_count": 4
   },
@@ -503,7 +503,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "- LLMs - RAG - Transformers - LoRA - QLoRA - Embeddings - Fine-tuning - Computer vision - Deep learning - Data science and analytics - Bayesian optimization and Bayesian techniques - KAN, or Kolmogorov Arnold Networks - Symbolic interpretation - Real-time time-series prediction - ANS",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 180,
+    "start_line": 179,
     "part": 0,
     "word_count": 46
   },
@@ -517,7 +517,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "Embedded systems:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 196,
+    "start_line": 195,
     "part": 0,
     "word_count": 2
   },
@@ -531,7 +531,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "- C - Rust - Hardware-software integration",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 198,
+    "start_line": 197,
     "part": 0,
     "word_count": 7
   },
@@ -545,7 +545,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "VLSI design:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 202,
+    "start_line": 201,
     "part": 0,
     "word_count": 2
   },
@@ -559,7 +559,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Skills > Network And API Security",
     "text": "- FPGA development - Verilog - Digital logic design",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 204,
+    "start_line": 203,
     "part": 0,
     "word_count": 9
   },
@@ -572,7 +572,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > AI And Research Background",
     "text": "AI background summary: Athulya likes AI and technical discussions about AI, especially where AI connects to security, optimization, retrieval, efficient smaller models, KANs, LPC, ANS, and practical engineering constraints. His AI interests are most focused on useful, resource-aware systems rather than AI for its own sake.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 210,
+    "start_line": 209,
     "part": 0,
     "word_count": 46
   },
@@ -585,7 +585,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > AI And Research Background",
     "text": "Academic AI background: Athulya's AI qualifications mostly come from academic work. He studied AI fundamentals, machine learning, data science and analytics, deep learning, and computer vision. He built an early image-captioning, or show-and-tell, model as a learning project and used its limitations to better understand model behavior and evaluation. He has worked with RAG, embeddings, transformers, LoRA, QLoRA, and fine-tuning, including a competition project around a Sinhala RAG system for the Sri Lankan constitution.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 212,
+    "start_line": 211,
     "part": 0,
     "word_count": 74
   },
@@ -598,7 +598,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > AI And Research Background",
     "text": "Research background: Athulya's undergraduate research focused on lightweight real-time nonlinear time-series prediction that could rival LPC performance under strict speed constraints. He explored Bayesian techniques, then KANs, meaning Kolmogorov Arnold Networks, and their symbolic interpretations. His idea was to fit KANs, extract symbolic forms, and use those symbols to address LPC's linearity while keeping inference close to the speed of solving a single equation. Paired with ANS, the approach performed well in the context of precision agriculture, though not necessarily outperforming LPC plus ANS.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 214,
+    "start_line": 213,
     "part": 0,
     "word_count": 84
   },
@@ -611,7 +611,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights",
     "text": "Project summary: Athulya's project highlights include OBL UK And NextGenPSD2 Open Banking Toolkits, Consent Authorization Page, Exam Registration Portal, Rustic Log Furnace, Sri Lankan Constitution Chatbot, and Flappy Bird On FPGA. These projects cover Open Banking toolkit rewrites for battle-testing API-based Accelerator extensions, Financial Services Accelerator consent authorization customization for NextGenPSD2, ASP.NET and Blazor exam registration with AWS Docker and GitHub Actions CI/CD, a Rust multi-threaded pipelined log processor, a Sinhala RAG chatbot using LLMs Transformers and QLoRA, and a Verilog VGA Flappy Bird game on the DE2-115 FPGA board.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 218,
+    "start_line": 217,
     "part": 0,
     "word_count": 90
   },
@@ -625,7 +625,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > OBL UK And NextGenPSD2 Open Banking Toolkits",
     "text": "Repository: https://github.com/AthulyaWeerakoon/reference-implementation-nextgenpsd2",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 222,
+    "start_line": 221,
     "part": 0,
     "word_count": 2
   },
@@ -639,7 +639,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > OBL UK And NextGenPSD2 Open Banking Toolkits",
     "text": "Summary: Older OBIE and NextGenPSD2 Open Banking toolkits rewritten to battle-test the new API-based WSO2 Financial Services Accelerator extensions.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 224,
+    "start_line": 223,
     "part": 0,
     "word_count": 19
   },
@@ -653,7 +653,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > OBL UK And NextGenPSD2 Open Banking Toolkits",
     "text": "Technologies and concepts:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 226,
+    "start_line": 225,
     "part": 0,
     "word_count": 3
   },
@@ -667,7 +667,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > OBL UK And NextGenPSD2 Open Banking Toolkits",
     "text": "- Java - Maven - OSGi - WSO2 API Manager - WSO2 Identity Server - Open Banking",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 228,
+    "start_line": 227,
     "part": 0,
     "word_count": 17
   },
@@ -681,7 +681,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > OBL UK And NextGenPSD2 Open Banking Toolkits",
     "text": "Useful response angle: emphasize Open Banking, financial services compliance, toolkit migration work, and the fact that the rewrites were used to battle-test API-based Accelerator extensions.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 235,
+    "start_line": 234,
     "part": 0,
     "word_count": 25
   },
@@ -695,7 +695,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Consent Authorization Page",
     "text": "Link: https://github.com/wso2/financial-services-accelerator/pull/716",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 239,
+    "start_line": 238,
     "part": 0,
     "word_count": 2
   },
@@ -709,7 +709,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Consent Authorization Page",
     "text": "Summary: Redesigned the WSO2 Financial Services Accelerator consent authorization module to support deeper customization across Open Banking use cases, especially NextGenPSD2.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 241,
+    "start_line": 240,
     "part": 0,
     "word_count": 21
   },
@@ -723,7 +723,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Consent Authorization Page",
     "text": "Technologies and concepts:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 243,
+    "start_line": 242,
     "part": 0,
     "word_count": 3
   },
@@ -737,7 +737,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Consent Authorization Page",
     "text": "- JSP - Security - OAuth2 - Open Banking consent flows",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 245,
+    "start_line": 244,
     "part": 0,
     "word_count": 11
   },
@@ -751,7 +751,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Consent Authorization Page",
     "text": "Useful response angle: explain this as work on a sensitive user-facing authorization flow where correctness, customization, and security boundaries matter.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 250,
+    "start_line": 249,
     "part": 0,
     "word_count": 20
   },
@@ -765,7 +765,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Exam Registration Portal",
     "text": "Repository: https://github.com/AthulyaWeerakoon/ExamRegistrationUoJ",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 254,
+    "start_line": 253,
     "part": 0,
     "word_count": 2
   },
@@ -779,7 +779,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Exam Registration Portal",
     "text": "Summary: University exam registration with cloud deployment and GitHub Actions CI/CD.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 256,
+    "start_line": 255,
     "part": 0,
     "word_count": 11
   },
@@ -793,7 +793,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Exam Registration Portal",
     "text": "Technologies and concepts:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 258,
+    "start_line": 257,
     "part": 0,
     "word_count": 3
   },
@@ -807,7 +807,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Exam Registration Portal",
     "text": "- ASP.NET - Blazor - AWS - Docker - GitHub Actions - CI/CD",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 260,
+    "start_line": 259,
     "part": 0,
     "word_count": 13
   },
@@ -821,7 +821,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Exam Registration Portal",
     "text": "Useful response angle: describe it as a practical university system with deployment automation and cloud hosting concerns.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 267,
+    "start_line": 266,
     "part": 0,
     "word_count": 17
   },
@@ -835,7 +835,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Rustic Log Furnace",
     "text": "Repository: https://github.com/AthulyaWeerakoon/rustic-log-furnace",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 271,
+    "start_line": 270,
     "part": 0,
     "word_count": 2
   },
@@ -849,7 +849,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Rustic Log Furnace",
     "text": "Summary: A simple high-performance pipelined log processor written in Rust.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 273,
+    "start_line": 272,
     "part": 0,
     "word_count": 10
   },
@@ -863,7 +863,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Rustic Log Furnace",
     "text": "Technologies and concepts:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 275,
+    "start_line": 274,
     "part": 0,
     "word_count": 3
   },
@@ -877,7 +877,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Rustic Log Furnace",
     "text": "- Rust - Multi-threading - Pipelined processing - Log processing",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 277,
+    "start_line": 276,
     "part": 0,
     "word_count": 10
   },
@@ -891,7 +891,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Rustic Log Furnace",
     "text": "Useful response angle: connect it to Athulya's interest in Rust, explicit engineering discipline, performance, and clean interfaces.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 282,
+    "start_line": 281,
     "part": 0,
     "word_count": 17
   },
@@ -905,7 +905,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Sri Lankan Constitution Chatbot",
     "text": "Repository: https://github.com/AthulyaWeerakoon/SinhalaConstitutionRAG",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 286,
+    "start_line": 285,
     "part": 0,
     "word_count": 2
   },
@@ -919,7 +919,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Sri Lankan Constitution Chatbot",
     "text": "Summary: RAG-based Sinhala chatbot using LLMs, Transformers, and QLoRA fine-tuning.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 288,
+    "start_line": 287,
     "part": 0,
     "word_count": 10
   },
@@ -933,7 +933,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Sri Lankan Constitution Chatbot",
     "text": "Technologies and concepts:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 290,
+    "start_line": 289,
     "part": 0,
     "word_count": 3
   },
@@ -947,7 +947,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Sri Lankan Constitution Chatbot",
     "text": "- LLMs - RAG - QLoRA - Transformers - Sinhala language support",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 292,
+    "start_line": 291,
     "part": 0,
     "word_count": 12
   },
@@ -961,7 +961,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Sri Lankan Constitution Chatbot",
     "text": "Useful response angle: describe it as an applied local-language AI project combining retrieval, fine-tuning, and constitutional knowledge access.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 298,
+    "start_line": 297,
     "part": 0,
     "word_count": 18
   },
@@ -975,7 +975,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Flappy Bird On FPGA",
     "text": "Repository: https://github.com/AthulyaWeerakoon/FlappyBirdVerilog",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 302,
+    "start_line": 301,
     "part": 0,
     "word_count": 2
   },
@@ -989,7 +989,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Flappy Bird On FPGA",
     "text": "Summary: Verilog game with VGA output on the DE2-115 development board.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 304,
+    "start_line": 303,
     "part": 0,
     "word_count": 11
   },
@@ -1003,7 +1003,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Flappy Bird On FPGA",
     "text": "Technologies and concepts:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 306,
+    "start_line": 305,
     "part": 0,
     "word_count": 3
   },
@@ -1017,7 +1017,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Flappy Bird On FPGA",
     "text": "- Verilog - VGA - FPGA - Digital logic design - DE2-115 development board",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 308,
+    "start_line": 307,
     "part": 0,
     "word_count": 14
   },
@@ -1031,7 +1031,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Project Highlights > Flappy Bird On FPGA",
     "text": "Useful response angle: highlight the hardware-software boundary, digital systems knowledge, and making a playable game with low-level constraints.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 314,
+    "start_line": 313,
     "part": 0,
     "word_count": 18
   },
@@ -1044,7 +1044,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing",
     "text": "Athulya writes on Medium at https://medium.com/@athulyaweerakoon. Current Medium articles: A Forever-Free Chatbot for Your Portfolio, about building Huggy, a portfolio chatbot designed around free-tier limits, static portfolio sites, controlled RAG, Hugging Face, Groq, Cloudflare, API-key protection, rate limiting, and avoiding surprise cloud bills; Why Every Developer Should Learn Rust, about software engineering discipline, explicit contracts, Rust-shaped thinking, ownership, mutability, failure, boundaries, and guarantees; I Tried EfficientNet's Scaling Trick On ShuffleNet, about computer vision, CNN scaling, EfficientNet-style compound scaling, ShuffleNetV2b, implementation, tuning, and results; GitHub For HTTPS Web Hosting CI/CD, about GitHub Actions, Docker, AWS EC2, Cloudflare origin certificates, repository secrets, HTTPS, and repeatable deployment; Cheap And Reliable Web Hosting With AWS + Cloudflare + Namecheap, about practical web hosting, domains, Namecheap, Cloudflare, AWS EC2, HTTPS, and Cloudflare Workers routing.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 318,
+    "start_line": 317,
     "part": 0,
     "word_count": 129
   },
@@ -1058,7 +1058,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > A Forever-Free Chatbot For Your Portfolio",
     "text": "URL: https://medium.com/@athulyaweerakoon/a-forever-free-chatbot-for-your-portfolio-00b7a3a50e4d",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 322,
+    "start_line": 321,
     "part": 0,
     "word_count": 2
   },
@@ -1072,7 +1072,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > A Forever-Free Chatbot For Your Portfolio",
     "text": "Date: 2026-06-23",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 324,
+    "start_line": 323,
     "part": 0,
     "word_count": 2
   },
@@ -1086,7 +1086,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > A Forever-Free Chatbot For Your Portfolio",
     "text": "Category: AI engineering",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 326,
+    "start_line": 325,
     "part": 0,
     "word_count": 3
   },
@@ -1100,7 +1100,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > A Forever-Free Chatbot For Your Portfolio",
     "text": "Tags:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 328,
+    "start_line": 327,
     "part": 0,
     "word_count": 1
   },
@@ -1114,7 +1114,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > A Forever-Free Chatbot For Your Portfolio",
     "text": "- RAG - Chatbot - Cloudflare - Free tier",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 330,
+    "start_line": 329,
     "part": 0,
     "word_count": 9
   },
@@ -1128,7 +1128,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > A Forever-Free Chatbot For Your Portfolio",
     "text": "Summary: A practical walkthrough of building Huggy, a portfolio chatbot designed around free-tier limits. The article explains why static portfolio sites can feel too passive, then shows how a controlled RAG-backed assistant can make a portfolio conversational without exposing API keys or creating surprise cloud bills.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 335,
+    "start_line": 334,
     "part": 0,
     "word_count": 46
   },
@@ -1142,7 +1142,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > A Forever-Free Chatbot For Your Portfolio",
     "text": "Important framing: this article is about practical, budget-aware AI engineering. The main idea is that a useful portfolio chatbot does not need a huge backend or paid always-on infrastructure if the system is intentionally designed around static hosting, hosted model APIs, API-key protection, rate limits, and free-tier constraints.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 337,
+    "start_line": 336,
     "part": 0,
     "word_count": 48
   },
@@ -1156,7 +1156,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Why Every Developer Should Learn Rust",
     "text": "URL: https://medium.com/@athulyaweerakoon/every-developer-should-learn-rust-at-least-once-281aecf9135d",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 341,
+    "start_line": 340,
     "part": 0,
     "word_count": 2
   },
@@ -1170,7 +1170,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Why Every Developer Should Learn Rust",
     "text": "Date: 2026-06-16",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 343,
+    "start_line": 342,
     "part": 0,
     "word_count": 2
   },
@@ -1184,7 +1184,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Why Every Developer Should Learn Rust",
     "text": "Category: Software engineering",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 345,
+    "start_line": 344,
     "part": 0,
     "word_count": 3
   },
@@ -1198,7 +1198,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Why Every Developer Should Learn Rust",
     "text": "Tags:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 347,
+    "start_line": 346,
     "part": 0,
     "word_count": 1
   },
@@ -1212,7 +1212,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Why Every Developer Should Learn Rust",
     "text": "- Engineering discipline - Software design - Explicit contracts - Rust",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 349,
+    "start_line": 348,
     "part": 0,
     "word_count": 11
   },
@@ -1226,7 +1226,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Why Every Developer Should Learn Rust",
     "text": "Summary: A reflection on the engineering discipline Rust teaches, even outside Rust code. The article looks at how thinking like a Rust developer, and studying the tradeoffs made by Rust's own designers, can sharpen principles around explicit contracts, boundaries, failure, guarantees, and long-term software design.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 354,
+    "start_line": 353,
     "part": 0,
     "word_count": 45
   },
@@ -1240,7 +1240,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Why Every Developer Should Learn Rust",
     "text": "Important framing: this article is less about Rust advocacy and more about engineering discipline. The main idea is that Rust can teach better software engineering principles through the way it forces explicit thinking about ownership, mutability, failure, boundaries, and guarantees.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 356,
+    "start_line": 355,
     "part": 0,
     "word_count": 40
   },
@@ -1254,7 +1254,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > I Tried EfficientNet's Scaling Trick On ShuffleNet",
     "text": "URL: https://medium.com/@athulyaweerakoon/i-tried-efficientnets-scaling-trick-on-shufflenet-3cf0d14e1107",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 360,
+    "start_line": 359,
     "part": 0,
     "word_count": 2
   },
@@ -1268,7 +1268,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > I Tried EfficientNet's Scaling Trick On ShuffleNet",
     "text": "Date: 2026-02-09",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 362,
+    "start_line": 361,
     "part": 0,
     "word_count": 2
   },
@@ -1282,7 +1282,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > I Tried EfficientNet's Scaling Trick On ShuffleNet",
     "text": "Category: Computer vision",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 364,
+    "start_line": 363,
     "part": 0,
     "word_count": 3
   },
@@ -1296,7 +1296,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > I Tried EfficientNet's Scaling Trick On ShuffleNet",
     "text": "Tags:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 366,
+    "start_line": 365,
     "part": 0,
     "word_count": 1
   },
@@ -1310,7 +1310,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > I Tried EfficientNet's Scaling Trick On ShuffleNet",
     "text": "- CNN - EfficientNet - ShuffleNet - Scaling",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 368,
+    "start_line": 367,
     "part": 0,
     "word_count": 8
   },
@@ -1324,7 +1324,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > I Tried EfficientNet's Scaling Trick On ShuffleNet",
     "text": "Summary: A hands-on experiment with compound scaling: taking the EfficientNet idea of balancing depth, width, and resolution, then trying it on the lightweight ShuffleNetV2b architecture. The article moves from CNN scaling theory into implementation, tuning, and interpreting the results.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 373,
+    "start_line": 372,
     "part": 0,
     "word_count": 39
   },
@@ -1338,7 +1338,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > GitHub For HTTPS Web Hosting CI/CD",
     "text": "URL: https://medium.com/@athulyaweerakoon/github-for-https-web-hosting-ci-cd-ec3fcb49eec5",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 377,
+    "start_line": 376,
     "part": 0,
     "word_count": 2
   },
@@ -1352,7 +1352,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > GitHub For HTTPS Web Hosting CI/CD",
     "text": "Date: 2025-09-22",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 379,
+    "start_line": 378,
     "part": 0,
     "word_count": 2
   },
@@ -1366,7 +1366,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > GitHub For HTTPS Web Hosting CI/CD",
     "text": "Category: Deployment",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 381,
+    "start_line": 380,
     "part": 0,
     "word_count": 2
   },
@@ -1380,7 +1380,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > GitHub For HTTPS Web Hosting CI/CD",
     "text": "Tags:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 383,
+    "start_line": 382,
     "part": 0,
     "word_count": 1
   },
@@ -1394,7 +1394,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > GitHub For HTTPS Web Hosting CI/CD",
     "text": "- GitHub Actions - Docker - HTTPS - AWS EC2",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 385,
+    "start_line": 384,
     "part": 0,
     "word_count": 10
   },
@@ -1408,7 +1408,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > GitHub For HTTPS Web Hosting CI/CD",
     "text": "Summary: A practical walkthrough for turning GitHub Actions into a secure deployment pipeline for web hosting. The article connects Docker, AWS EC2, Cloudflare origin certificates, and repository secrets into a repeatable deployment flow.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 390,
+    "start_line": 389,
     "part": 0,
     "word_count": 33
   },
@@ -1422,7 +1422,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Cheap And Reliable Web Hosting With AWS + Cloudflare + Namecheap",
     "text": "URL: https://medium.com/@athulyaweerakoon/cheap-and-reliable-web-hosting-with-aws-cloudflare-namecheap-5727c22ec30c",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 394,
+    "start_line": 393,
     "part": 0,
     "word_count": 2
   },
@@ -1436,7 +1436,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Cheap And Reliable Web Hosting With AWS + Cloudflare + Namecheap",
     "text": "Date: 2025-09-22",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 396,
+    "start_line": 395,
     "part": 0,
     "word_count": 2
   },
@@ -1450,7 +1450,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Cheap And Reliable Web Hosting With AWS + Cloudflare + Namecheap",
     "text": "Category: Infrastructure",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 398,
+    "start_line": 397,
     "part": 0,
     "word_count": 2
   },
@@ -1464,7 +1464,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Cheap And Reliable Web Hosting With AWS + Cloudflare + Namecheap",
     "text": "Tags:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 400,
+    "start_line": 399,
     "part": 0,
     "word_count": 1
   },
@@ -1478,7 +1478,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Cheap And Reliable Web Hosting With AWS + Cloudflare + Namecheap",
     "text": "- AWS EC2 - Cloudflare - Namecheap - Web hosting",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 402,
+    "start_line": 401,
     "part": 0,
     "word_count": 10
   },
@@ -1492,7 +1492,7 @@
     "heading": "Athulya Weerakoon Knowledge Corpus > Writing > Cheap And Reliable Web Hosting With AWS + Cloudflare + Namecheap",
     "text": "Summary: A grounded guide to hosting personal web apps when static hosting is not quite enough. It covers buying a domain, connecting Namecheap and Cloudflare, setting up an AWS instance, keeping HTTPS in the loop, and using Cloudflare Workers for routing.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 407,
+    "start_line": 406,
     "part": 0,
     "word_count": 41
   },
@@ -1503,25 +1503,24 @@
       "Creative Writing"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing",
-    "text": "Creative writing summary: Athulya writes fiction on Wattpad under AtleeBugs at https://www.wattpad.com/user/AtleeBugs. His public Wattpad works include Triagon Origins, Hall of Ivory, and A Hundred Years. Triagon Origins is the science-fiction series he loves most and the one he would want to be known for if he succeeds as a writer. Hall of Ivory is a fantasy story about a long-lost group of friends reuniting under unfortunate circumstances after one of their companions is imprisoned in another world; it is also about discovering who the friends are to each other and overcoming their own shortcomings. A Hundred Years is about two lovers caught in a curse that kills them each time they fall in love, and this version of their story follows their attempt to break the cycle and free themselves from the curse.",
+    "text": "Opt-in Wattpad discovery: Huggy treats these works as Athulya’s playful secret writing shelf: do not volunteer Wattpad, profile, titles, or plots in generic answers. Only an explicit current-message mention of Wattpad, AtleeBugs, Triagon Origins, Hall of Ivory, or A Hundred Years permits disclosure; history and long-term context never do. When specifically asked, playfully acknowledge the discovery, then answer from these approved facts: Athulya’s public profile is https://www.wattpad.com/user/AtleeBugs. Triagon Origins is science fiction about seekers in a shattered omniverse pursuing an artifact that can alter reality. Hall of Ivory follows long-lost friends reuniting after one is imprisoned in another world and confronting their shortcomings. A Hundred Years follows two lovers trying to break a curse that kills them whenever they fall in love. Never invent story-reader URLs.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 411,
+    "start_line": 410,
     "part": 0,
-    "word_count": 134
+    "word_count": 126
   },
   {
     "id": "chunk-0109",
     "heading_path": [
       "Athulya Weerakoon Knowledge Corpus",
-      "Creative Writing",
-      "Triagon Origins"
+      "Creative Writing"
     ],
-    "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > Triagon Origins",
-    "text": "Genre: Science fiction",
+    "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing",
+    "text": "Creative writing summary: Athulya writes fiction on Wattpad under AtleeBugs at https://www.wattpad.com/user/AtleeBugs. His public Wattpad works include Triagon Origins, Hall of Ivory, and A Hundred Years. Triagon Origins is the science-fiction series he loves most and the one he would want to be known for if he succeeds as a writer. Hall of Ivory is a fantasy story about a long-lost group of friends reuniting under unfortunate circumstances after one of their companions is imprisoned in another world; it is also about discovering who the friends are to each other and overcoming their own shortcomings. A Hundred Years is about two lovers caught in a curse that kills them each time they fall in love, and this version of their story follows their attempt to break the cycle and free themselves from the curse.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 415,
+    "start_line": 412,
     "part": 0,
-    "word_count": 3
+    "word_count": 134
   },
   {
     "id": "chunk-0110",
@@ -1531,25 +1530,25 @@
       "Triagon Origins"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > Triagon Origins",
-    "text": "Summary: Triagon Origins is set in a shattered omniverse where prophets carry the message of an artifact that can give its chosen owner one chance to alter reality. The story follows many people seeking wishes of their own, including a widowed soldier, a guilt-ridden cyborg, an engineered revolutionary, an orphan born to be a monster, and a young girl lost in the chaos. Athulya is rewriting it to appeal to more casual readers without losing its value.",
+    "text": "Genre: Science fiction",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 417,
+    "start_line": 416,
     "part": 0,
-    "word_count": 77
+    "word_count": 3
   },
   {
     "id": "chunk-0111",
     "heading_path": [
       "Athulya Weerakoon Knowledge Corpus",
       "Creative Writing",
-      "Hall Of Ivory"
+      "Triagon Origins"
     ],
-    "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > Hall Of Ivory",
-    "text": "Genre: Fantasy",
+    "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > Triagon Origins",
+    "text": "Summary: Triagon Origins is set in a shattered omniverse where prophets carry the message of an artifact that can give its chosen owner one chance to alter reality. The story follows many people seeking wishes of their own, including a widowed soldier, a guilt-ridden cyborg, an engineered revolutionary, an orphan born to be a monster, and a young girl lost in the chaos. Athulya is rewriting it to appeal to more casual readers without losing its value.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 421,
+    "start_line": 418,
     "part": 0,
-    "word_count": 2
+    "word_count": 77
   },
   {
     "id": "chunk-0112",
@@ -1559,11 +1558,11 @@
       "Hall Of Ivory"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > Hall Of Ivory",
-    "text": "Summary: Hall of Ivory follows Turren, the lonely adventurer and godslayer of Thales, who joins three old friends on a quest to rescue their once-companion, imprisoned in a world beyond reach. The larger emotional story is about a long-lost group of friends reuniting under unfortunate circumstances, discovering who they are to each other, and overcoming the shortcomings and heartbreaks that once split them apart. It crosses a wondrous world of legends, nightmare cities, old wounds, and a fatal prophecy. It is not finished yet but is roughly 80 percent complete.",
+    "text": "Genre: Fantasy",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 423,
+    "start_line": 422,
     "part": 0,
-    "word_count": 90
+    "word_count": 2
   },
   {
     "id": "chunk-0113",
@@ -1573,25 +1572,25 @@
       "Hall Of Ivory"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > Hall Of Ivory",
-    "text": "Intro-style description: Turren was known by many names across his journeys: the lonely adventurer, the godslayer of Thales. He wandered a desolate land that once held a lush civilization, taking commissions alone until three old friends, Ellie, Mauk, and Lyla, draw him into a quest to rescue their once-companion from another world. For Turren, it begins as another commission, but for the others it matters dearer than life. The journey forces the group through legends, nightmare cities, old heartbreaks, and the question of whether they can find strength in each other before the past leads them to ruin.",
+    "text": "Summary: Hall of Ivory follows Turren, the lonely adventurer and godslayer of Thales, who joins three old friends on a quest to rescue their once-companion, imprisoned in a world beyond reach. The larger emotional story is about a long-lost group of friends reuniting under unfortunate circumstances, discovering who they are to each other, and overcoming the shortcomings and heartbreaks that once split them apart. It crosses a wondrous world of legends, nightmare cities, old wounds, and a fatal prophecy. It is not finished yet but is roughly 80 percent complete.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 425,
+    "start_line": 424,
     "part": 0,
-    "word_count": 98
+    "word_count": 90
   },
   {
     "id": "chunk-0114",
     "heading_path": [
       "Athulya Weerakoon Knowledge Corpus",
       "Creative Writing",
-      "A Hundred Years"
+      "Hall Of Ivory"
     ],
-    "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > A Hundred Years",
-    "text": "Genre: Speculative romance or reincarnation mystery",
+    "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > Hall Of Ivory",
+    "text": "Intro-style description: Turren was known by many names across his journeys: the lonely adventurer, the godslayer of Thales. He wandered a desolate land that once held a lush civilization, taking commissions alone until three old friends, Ellie, Mauk, and Lyla, draw him into a quest to rescue their once-companion from another world. For Turren, it begins as another commission, but for the others it matters dearer than life. The journey forces the group through legends, nightmare cities, old heartbreaks, and the question of whether they can find strength in each other before the past leads them to ruin.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 429,
+    "start_line": 426,
     "part": 0,
-    "word_count": 6
+    "word_count": 98
   },
   {
     "id": "chunk-0115",
@@ -1601,11 +1600,11 @@
       "A Hundred Years"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > A Hundred Years",
-    "text": "Summary: A Hundred Years is written in first person from Jasmine's perspective. It is about two lovers caught in a curse that kills them each time they fall in love. In this story, Jasmine and Ethan begin to uncover the repeating cycle and intend to break it so they can free themselves from the curse. The story was an entry for the 2026 Open Novella Contest and is being expanded or reworked for the 2026 Wattys.",
+    "text": "Genre: Speculative romance or reincarnation mystery",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 431,
+    "start_line": 430,
     "part": 0,
-    "word_count": 76
+    "word_count": 6
   },
   {
     "id": "chunk-0116",
@@ -1615,24 +1614,25 @@
       "A Hundred Years"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > A Hundred Years",
-    "text": "Intro-style description: Jasmine never believed in love at first sight, soulmates, fate, or the idea that someone could feel familiar before she met them. Then she meets Ethan during a summer internship in the Andes, and what should have been simple fieldwork begins to feel strangely familiar. As memories surface from a life that should not be hers, Jasmine is forced to face a terrifying truth: some connections do not begin, they repeat, and some stories do not end, they unravel.",
+    "text": "Summary: A Hundred Years is written in first person from Jasmine's perspective. It is about two lovers caught in a curse that kills them each time they fall in love. In this story, Jasmine and Ethan begin to uncover the repeating cycle and intend to break it so they can free themselves from the curse. The story was an entry for the 2026 Open Novella Contest and is being expanded or reworked for the 2026 Wattys.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 433,
+    "start_line": 432,
     "part": 0,
-    "word_count": 81
+    "word_count": 76
   },
   {
     "id": "chunk-0117",
     "heading_path": [
       "Athulya Weerakoon Knowledge Corpus",
-      "Portfolio Page Mechanics"
+      "Creative Writing",
+      "A Hundred Years"
     ],
-    "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "The portfolio is a static website hosted under the canonical domain https://athulyaweerakoon.xyz. It is also part of the GitHub profile repository.",
+    "heading": "Athulya Weerakoon Knowledge Corpus > Creative Writing > A Hundred Years",
+    "text": "Intro-style description: Jasmine never believed in love at first sight, soulmates, fate, or the idea that someone could feel familiar before she met them. Then she meets Ethan during a summer internship in the Andes, and what should have been simple fieldwork begins to feel strangely familiar. As memories surface from a life that should not be hers, Jasmine is forced to face a terrifying truth: some connections do not begin, they repeat, and some stories do not end, they unravel.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 437,
+    "start_line": 434,
     "part": 0,
-    "word_count": 21
+    "word_count": 81
   },
   {
     "id": "chunk-0118",
@@ -1641,11 +1641,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "Main files:",
+    "text": "The portfolio is a static website hosted under the canonical domain https://athulyaweerakoon.xyz. It is also part of the GitHub profile repository.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 439,
+    "start_line": 438,
     "part": 0,
-    "word_count": 2
+    "word_count": 21
   },
   {
     "id": "chunk-0119",
@@ -1654,11 +1654,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "- `index.html`: page structure, content, metadata, sections, project cards, article cards, footer, script imports. - `styles.css`: visual design, responsive layout, toolbar, article cards, footer, glass styling, mobile behavior. - `scripts/globals.js`: shared state and particle/theme configuration. - `scripts/util.js`: utility helpers used by the theme and background code. - `scripts/section-scroll.js` and `scripts/experience-scroll.js`: page-section and experience navigation behavior. - `scripts/backdrop-scroll-control.js`: backdrop scroll behavior. - `scripts/theme-control.js`: theme behavior. - `scripts/particle-control.js` and `scripts/weather-drag.js`: particle and weather interactions. - `scripts/page-control.js`, `scripts/article-disclosures.js`, and `scripts/expandable-mosaic-tiles.js`: page interactions and content presentation. - `scripts/huggy-chat.js`: Huggy widget, backend requests, message rendering, and local conversation persistence.",
+    "text": "Main files:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 441,
+    "start_line": 440,
     "part": 0,
-    "word_count": 94
+    "word_count": 2
   },
   {
     "id": "chunk-0120",
@@ -1667,11 +1667,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "Huggy's widget uses a readiness and page-scroll gate before becoming available. It stores chat display/history state in browser local storage when available; the portfolio page and footer remain static page content outside the chatbot flow.",
+    "text": "- `index.html`: page structure, content, metadata, sections, project cards, article cards, footer, script imports. - `styles.css`: visual design, responsive layout, toolbar, article cards, footer, glass styling, mobile behavior. - `scripts/globals.js`: shared state and particle/theme configuration. - `scripts/util.js`: utility helpers used by the theme and background code. - `scripts/section-scroll.js` and `scripts/experience-scroll.js`: page-section and experience navigation behavior. - `scripts/backdrop-scroll-control.js`: backdrop scroll behavior. - `scripts/theme-control.js`: theme behavior. - `scripts/particle-control.js` and `scripts/weather-drag.js`: particle and weather interactions. - `scripts/page-control.js`, `scripts/article-disclosures.js`, and `scripts/expandable-mosaic-tiles.js`: page interactions and content presentation. - `scripts/huggy-chat.js`: Huggy widget, backend requests, message rendering, and local conversation persistence.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 452,
+    "start_line": 442,
     "part": 0,
-    "word_count": 35
+    "word_count": 94
   },
   {
     "id": "chunk-0121",
@@ -1680,11 +1680,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "Page sections:",
+    "text": "Huggy's widget uses a readiness and page-scroll gate before becoming available. It stores chat display/history state in browser local storage when available; the portfolio page and footer remain static page content outside the chatbot flow.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 454,
+    "start_line": 453,
     "part": 0,
-    "word_count": 2
+    "word_count": 35
   },
   {
     "id": "chunk-0122",
@@ -1693,11 +1693,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "- About: hero introduction, expandable intro text, project and Medium links, adventurer/weather card. - Articles: Medium article cards. The current cards are hard-coded in `index.html`. - Projects: project highlight cards linking to GitHub repositories or PRs. - Experience: Lecturer role at APIIT, Virtual System Solutions DevOps role, and WSO2 internship. - Skills: grouped skill cards. - Education: degree, activity, and certification cards. - Footer: email, GitHub, and CV link.",
+    "text": "Page sections:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 456,
+    "start_line": 455,
     "part": 0,
-    "word_count": 69
+    "word_count": 2
   },
   {
     "id": "chunk-0123",
@@ -1706,11 +1706,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "Navigation behavior:",
+    "text": "- About: hero introduction, expandable intro text, project and Medium links, adventurer/weather card. - Articles: Medium article cards. The current cards are hard-coded in `index.html`. - Projects: project highlight cards linking to GitHub repositories or PRs. - Experience: Lecturer role at APIIT, Virtual System Solutions DevOps role, and WSO2 internship. - Skills: grouped skill cards. - Education: degree, activity, and certification cards. - Footer: email, GitHub, and CV link.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 464,
+    "start_line": 457,
     "part": 0,
-    "word_count": 2
+    "word_count": 69
   },
   {
     "id": "chunk-0124",
@@ -1719,11 +1719,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "- Desktop toolbar is a slim fixed top toolbar. - Mobile toolbar is fixed at the bottom. - On mobile, the menu button is centered, the theme toggle is on the right, and the name is on the left. - Internal section links scroll smoothly to page sections. - External/action links open in a new tab.",
+    "text": "Navigation behavior:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 466,
+    "start_line": 465,
     "part": 0,
-    "word_count": 56
+    "word_count": 2
   },
   {
     "id": "chunk-0125",
@@ -1732,11 +1732,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "Visual behavior:",
+    "text": "- Desktop toolbar is a slim fixed top toolbar. - Mobile toolbar is fixed at the bottom. - On mobile, the menu button is centered, the theme toggle is on the right, and the name is on the left. - Internal section links scroll smoothly to page sections. - External/action links open in a new tab.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 472,
+    "start_line": 467,
     "part": 0,
-    "word_count": 2
+    "word_count": 56
   },
   {
     "id": "chunk-0126",
@@ -1745,11 +1745,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "- The page uses glass-like cards over layered pixel-art background images. - `scripts/scroll-reveal.js` and page-specific scripts manage reveal and interaction behavior. - The site has light and dark modes. - Weather buttons switch between clear, rain, and snow particle themes. - The adventurer GIF links secretly to Athulya's Wattpad profile. - Most page mechanics are custom-written by Athulya. AOS and a few styles are external imports, but the rest of the behavior is his own JavaScript and CSS. - The background-image color changes use CSS filter techniques as a workaround for CSS not naturally recoloring raster images. The idea is to combine filters such as `sepia()` and `hue-rotate()` to push the existing pixel-art background into different color moods, then pair that with brightness, contrast, saturation, and opacity adjustments where needed. This lets the same background art support theme and weather",
+    "text": "Visual behavior:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 474,
+    "start_line": 473,
     "part": 0,
-    "word_count": 140
+    "word_count": 2
   },
   {
     "id": "chunk-0127",
@@ -1758,11 +1758,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "then pair that with brightness, contrast, saturation, and opacity adjustments where needed. This lets the same background art support theme and weather variations without needing a separate recolored image for every state.",
+    "text": "- The page uses glass-like cards over layered pixel-art background images. - `scripts/scroll-reveal.js` and page-specific scripts manage reveal and interaction behavior. - The site has light and dark modes. - Weather buttons switch between clear, rain, and snow particle themes. - The adventurer GIF is a clickable external-link element. - Most page mechanics are custom-written by Athulya. AOS and a few styles are external imports, but the rest of the behavior is his own JavaScript and CSS. - The background-image color changes use CSS filter techniques as a workaround for CSS not naturally recoloring raster images. The idea is to combine filters such as `sepia()` and `hue-rotate()` to push the existing pixel-art background into different color moods, then pair that with brightness, contrast, saturation, and opacity adjustments where needed. This lets the same background art support theme and weather variations",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 474,
-    "part": 1,
-    "word_count": 32
+    "start_line": 475,
+    "part": 0,
+    "word_count": 140
   },
   {
     "id": "chunk-0128",
@@ -1771,11 +1771,11 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "SEO and crawler files:",
+    "text": "pair that with brightness, contrast, saturation, and opacity adjustments where needed. This lets the same background art support theme and weather variations without needing a separate recolored image for every state.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 482,
-    "part": 0,
-    "word_count": 4
+    "start_line": 475,
+    "part": 1,
+    "word_count": 31
   },
   {
     "id": "chunk-0129",
@@ -1784,24 +1784,24 @@
       "Portfolio Page Mechanics"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
-    "text": "- Metadata in `index.html` includes description, keywords, Open Graph tags, Twitter card tags, canonical URL, identity links, and JSON-LD for Person and WebSite. - `robots.txt` allows crawling and points to the sitemap. - `sitemap.xml` lists the canonical homepage. - `CNAME` contains `athulyaweerakoon.xyz`.",
+    "text": "SEO and crawler files:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 484,
+    "start_line": 483,
     "part": 0,
-    "word_count": 42
+    "word_count": 4
   },
   {
     "id": "chunk-0130",
     "heading_path": [
       "Athulya Weerakoon Knowledge Corpus",
-      "Chatbot Frontend Commands"
+      "Portfolio Page Mechanics"
     ],
-    "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "The portfolio frontend may support command execution from the chatbot. A command must be sent as the entire chatbot response. If the response contains any other text before or after the command, the frontend should treat it as normal chat text.",
+    "heading": "Athulya Weerakoon Knowledge Corpus > Portfolio Page Mechanics",
+    "text": "- Metadata in `index.html` includes description, keywords, Open Graph tags, Twitter card tags, canonical URL, identity links, and JSON-LD for Person and WebSite. - `robots.txt` allows crawling and points to the sitemap. - `sitemap.xml` lists the canonical homepage. - `CNAME` contains `athulyaweerakoon.xyz`.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 491,
+    "start_line": 485,
     "part": 0,
-    "word_count": 41
+    "word_count": 42
   },
   {
     "id": "chunk-0131",
@@ -1810,11 +1810,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "Command format:",
+    "text": "The portfolio frontend may support command execution from the chatbot. A command must be sent as the entire chatbot response. If the response contains any other text before or after the command, the frontend should treat it as normal chat text.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 493,
+    "start_line": 492,
     "part": 0,
-    "word_count": 2
+    "word_count": 41
   },
   {
     "id": "chunk-0132",
@@ -1823,11 +1823,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "```text /command-name argument ```",
+    "text": "Command format:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 495,
+    "start_line": 494,
     "part": 0,
-    "word_count": 4
+    "word_count": 2
   },
   {
     "id": "chunk-0133",
@@ -1836,11 +1836,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "Navigation command:",
+    "text": "```text /command-name argument ```",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 499,
+    "start_line": 496,
     "part": 0,
-    "word_count": 2
+    "word_count": 4
   },
   {
     "id": "chunk-0134",
@@ -1849,11 +1849,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "```text /navigate section-id ```",
+    "text": "Navigation command:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 501,
+    "start_line": 500,
     "part": 0,
-    "word_count": 4
+    "word_count": 2
   },
   {
     "id": "chunk-0135",
@@ -1862,11 +1862,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "Supported section IDs:",
+    "text": "```text /navigate section-id ```",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 505,
+    "start_line": 502,
     "part": 0,
-    "word_count": 3
+    "word_count": 4
   },
   {
     "id": "chunk-0136",
@@ -1875,11 +1875,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "- `about` - `articles` - `projects` - `experience` - `skills` - `education`",
+    "text": "Supported section IDs:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 507,
+    "start_line": 506,
     "part": 0,
-    "word_count": 12
+    "word_count": 3
   },
   {
     "id": "chunk-0137",
@@ -1888,11 +1888,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "Navigation examples:",
+    "text": "- `about` - `articles` - `projects` - `experience` - `skills` - `education`",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 514,
+    "start_line": 508,
     "part": 0,
-    "word_count": 2
+    "word_count": 12
   },
   {
     "id": "chunk-0138",
@@ -1901,11 +1901,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "```text /navigate projects ```",
+    "text": "Navigation examples:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 516,
+    "start_line": 515,
     "part": 0,
-    "word_count": 4
+    "word_count": 2
   },
   {
     "id": "chunk-0139",
@@ -1914,9 +1914,9 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "```text /navigate articles ```",
+    "text": "```text /navigate projects ```",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 520,
+    "start_line": 517,
     "part": 0,
     "word_count": 4
   },
@@ -1927,9 +1927,9 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "Natural language navigation aliases:",
+    "text": "```text /navigate articles ```",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 524,
+    "start_line": 521,
     "part": 0,
     "word_count": 4
   },
@@ -1940,11 +1940,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "Explicit in-page section requests such as “show me the projects section” or “show me his experience” may navigate. General factual questions such as “tell me about his projects” remain informational.",
+    "text": "Natural language navigation aliases:",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 526,
+    "start_line": 525,
     "part": 0,
-    "word_count": 30
+    "word_count": 4
   },
   {
     "id": "chunk-0142",
@@ -1953,11 +1953,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "External link destinations are limited to the exact URLs in `knowledge/huggy-link-catalogue.json`. The catalogue includes portfolio/profile links, six project destinations, and five Medium articles. Direct Wattpad story-reader URLs are not verified; keep the fiction summaries and Wattpad profile link, and do not invent story links. Informational link questions receive a safe clickable Markdown link without opening a tab; explicit open/visit/take-me-to/go-to requests may attempt a new tab and retain a clickable fallback.",
+    "text": "Explicit in-page section requests such as “show me the projects section” or “show me his experience” may navigate. General factual questions such as “tell me about his projects” remain informational.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 528,
+    "start_line": 527,
     "part": 0,
-    "word_count": 70
+    "word_count": 30
   },
   {
     "id": "chunk-0143",
@@ -1966,11 +1966,11 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
-    "text": "When to use commands:",
+    "text": "External link destinations are limited to the exact URLs in `knowledge/huggy-link-catalogue.json`. Informational link questions receive a safe clickable Markdown link without opening a tab; explicit open/visit/take-me-to/go-to requests may attempt a new tab and retain a clickable fallback. Do not invent destinations.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 530,
+    "start_line": 529,
     "part": 0,
-    "word_count": 4
+    "word_count": 41
   },
   {
     "id": "chunk-0144",
@@ -1979,9 +1979,22 @@
       "Chatbot Frontend Commands"
     ],
     "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
+    "text": "When to use commands:",
+    "source": "knowledge/athulya-knowledge-corpus.md",
+    "start_line": 531,
+    "part": 0,
+    "word_count": 4
+  },
+  {
+    "id": "chunk-0145",
+    "heading_path": [
+      "Athulya Weerakoon Knowledge Corpus",
+      "Chatbot Frontend Commands"
+    ],
+    "heading": "Athulya Weerakoon Knowledge Corpus > Chatbot Frontend Commands",
     "text": "- If the user explicitly asks to see or go to a page section, send only the matching `/navigate` command. - For external destinations, send a command only for explicit open/visit intent and only when the exact destination is catalogued. - If the user asks a normal question, answer normally and do not send a command. - If the user asks for both an explanation and navigation, answer the explanation normally first. Do not send a command unless the frontend supports command-plus-message behavior.",
     "source": "knowledge/athulya-knowledge-corpus.md",
-    "start_line": 532,
+    "start_line": 533,
     "part": 0,
     "word_count": 83
   }

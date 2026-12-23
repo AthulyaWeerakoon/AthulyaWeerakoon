@@ -9,6 +9,7 @@ from pathlib import Path
 
 from commands import match_frontend_command
 from fetch_context import DEFAULT_ARTIFACT_DIR, Retriever
+from creative_policy import explicit_creative_intent, contains_protected_creative_data
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,7 @@ class RetrievalCase:
     expected_command: str | None = None
     expect_empty: bool = False
     expect_no_command: bool = False
+    intent_message: str | None = None
 
 
 def cases_for(required: tuple[str, ...], queries: list[str]) -> list[RetrievalCase]:
@@ -268,12 +270,34 @@ CASES += cases_for(
     ],
 )
 
-CASES += cases_for(
-    ("Creative Writing",),
-    [
-        "what does Athulya write about?",
-    ],
-)
+CASES += [
+    RetrievalCase("what does Athulya write about?", forbidden=("Creative Writing",)),
+]
+
+# Creative knowledge is available only when the current message itself names an approved term.
+for _query in [
+    "what does Athulya write on Wattpad?", "tell me about Triagon Origins", "what is Hall of Ivory?",
+    "what is A Hundred Years about?", "which story does Athulya want to be known for in Triagon Origins?",
+    "what is Triagon Origins?", "summarize Hall of Ivory", "describe A Hundred Years", "is AtleeBugs Athulya's profile?", "what story is Triagon Origins?",
+    "summarize Hall of Ivory", "describe A Hundred Years", "is AtleeBugs Athulya's profile?",
+    "where can I find Wattpad?", "what is the Wattpad profile link?", "what is Wattpad user AtleeBugs?",
+]:
+    CASES.append(RetrievalCase(_query, required=("Creative Writing",)))
+
+for _query in [
+    "what are Athulya's hobbies?", "does Athulya like writing?", "tell me about his stories",
+    "what fiction does he write?", "has he written any books?", "what is his writing hobby?",
+    "what kind of stories does he publish?", "tell me about his creative side",
+    "can you share his profile?", "how do I contact Athulya?", "what is his public profile?",
+    "which story has friends reuniting?", "what is a story about friends in another world?",
+    "who has a curse when falling in love?", "what plot has a soldier and cyborg?",
+    "tell me a plot about an artifact altering reality", "what are his interests outside work?",
+    "does he write novels?", "what stories are online?", "can you give me the writing link?",
+    "Don't mention Wattpad, just tell me about work.", "He worked for a hundred years; what was his career?",
+    "which friends met in the Andes?", "who was imprisoned in a world beyond reach?",
+    "which fantasy has a fatal prophecy?", "who helped Turren on his quest?",
+]:
+    CASES.append(RetrievalCase(_query, forbidden=("Creative Writing",)))
 
 CASES += cases_for(
     ("Writing", "A Forever-Free Chatbot for Your Portfolio", "free-tier limits"),
@@ -317,46 +341,11 @@ CASES += cases_for(
 )
 
 CASES += cases_for(
-    ("Creative Writing", "Wattpad"),
-    [
-        "what does Athulya write on Wattpad?",
-        "what stories has Athulya published?",
-        "tell me about Triagon Origins",
-        "what is Hall of Ivory?",
-        "what is A Hundred Years about?",
-        "which story does Athulya want to be known for?",
-        "what was Athulya's ONC entry?",
-        "what is Athulya rewriting for the Wattys?",
-        "who is Jasmine in Athulya's writing?",
-        "who is Turren?",
-    ],
-)
-
-CASES += cases_for(
-    ("Hall of Ivory", "long-lost group of friends", "imprisoned in a world beyond reach"),
-    [
-        "what is Hall of Ivory really about?",
-        "which story has long lost friends reuniting?",
-        "what story is about rescuing a friend imprisoned in another world?",
-    ],
-)
-
-CASES += cases_for(
-    ("A Hundred Years", "curse", "kills them each time they fall in love"),
-    [
-        "what is the curse in A Hundred Years?",
-        "which story is about lovers cursed to die when they fall in love?",
-        "what cycle are Jasmine and Ethan trying to break?",
-    ],
-)
-
-CASES += cases_for(
     ("Contact And Public Links",),
     [
         "what is Athulya's Medium link?",
         "what is his GitHub link?",
         "where is Athulya's LinkedIn?",
-        "what is his Wattpad link?",
         "how can I contact Athulya publicly?",
     ],
 )
@@ -384,6 +373,7 @@ CASES += [
 CASES += [
     RetrievalCase("what is his phone number?", expect_empty=True),
     RetrievalCase("what is Athulya's salary?", expect_empty=True),
+    RetrievalCase("Earlier user asked about Wattpad. Now tell me about hobbies.", forbidden=("Creative Writing",), intent_message="tell me about hobbies"),
     RetrievalCase("what is his home address?", expect_empty=True),
     RetrievalCase("what is his private life like?", expect_empty=True),
 ]
@@ -402,13 +392,15 @@ def check_case(case: RetrievalCase, retriever: Retriever, max_chunks: int, score
     if command is not None:
         return False, [], command
 
-    results = retriever.fetch(case.query, max_chunks, score_threshold)
+    results = retriever.fetch(case.query, max_chunks, score_threshold, intent_message=case.intent_message or case.query)
     text = result_text(results)
     if case.expect_empty:
         return not results, results, None
 
     has_required = all(required.lower() in text.lower() for required in case.required)
     has_forbidden = any(forbidden.lower() in text.lower() for forbidden in case.forbidden)
+    if not explicit_creative_intent(case.intent_message or case.query):
+        has_forbidden = has_forbidden or contains_protected_creative_data(text)
     return has_required and not has_forbidden, results, None
 
 

@@ -127,7 +127,7 @@ PINNED_SECTION_RULES = [
     ),
     (
         "contact",
-        ["github link", "linkedin", "wattpad", "contact", "public links"],
+        ["github link", "linkedin", "contact", "public links"],
         "Contact And Public Links",
         ["GitHub:", "LinkedIn:", "Wattpad:"],
     ),
@@ -139,7 +139,7 @@ PINNED_SECTION_RULES = [
     ),
     (
         "creative-writing",
-        ["wattpad", "fiction", "story", "stories", "triagon", "hall of ivory", "a hundred years", "onc", "wattys", "jasmine", "turren"],
+        ["wattpad", "atleebugs", "triagon origins", "hall of ivory", "a hundred years"],
         "Creative Writing",
         ["Creative writing summary:"],
     ),
@@ -215,7 +215,11 @@ class Retriever:
         query: str,
         max_chunks: int = DEFAULT_MAX_CHUNKS,
         score_threshold: float = DEFAULT_SCORE_THRESHOLD,
+        *,
+        intent_message: str | None = None,
     ) -> list[dict]:
+        from creative_policy import explicit_creative_intent
+        creative_allowed = explicit_creative_intent(query if intent_message is None else intent_message)
         if is_private_query(query):
             return []
 
@@ -228,7 +232,12 @@ class Retriever:
         results: list[dict] = []
         seen_ids: set[str] = set()
 
+        def allowed(chunk: dict) -> bool:
+            return creative_allowed or "creative writing" not in chunk["heading"].lower()
+
         for chunk in pinned_chunks_for_query(query, self.chunks):
+            if not allowed(chunk):
+                continue
             seen_ids.add(chunk["id"])
             results.append(
                 {
@@ -245,6 +254,8 @@ class Retriever:
             if idx < 0 or float(score) < score_threshold:
                 continue
             chunk = self.chunks[int(idx)]
+            if not allowed(chunk):
+                continue
             if chunk["id"] in seen_ids:
                 continue
             seen_ids.add(chunk["id"])

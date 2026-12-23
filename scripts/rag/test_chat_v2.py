@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import commands
+from creative_policy import SAFE_REPLY, acknowledge, explicit_creative_intent, generic_creative_question, guard_reply
 from chat_groq import HuggyGroq
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,6 +44,16 @@ class ChatV2Test(unittest.TestCase):
                 self.assertTrue(result["backend_refused"])
                 self.assertEqual(result["metadata"]["error"], "provider_or_cap_mismatch")
         self.assertEqual(self.inference_calls, [])
+
+    def test_chat_v2_uses_current_message_for_creative_guard_not_history(self):
+        self.namespace["_chat_response"] = lambda message, *args, **kwargs: {
+            "reply": guard_reply("Hall of Ivory", explicit_creative_intent(message)),
+            "backend_refused": False, "metadata": {},
+        }
+        denied = self.chat_v2("What are his hobbies?", chat_history=[{"user": "Hall of Ivory", "assistant": "..."}], max_output_tokens=240, expected_provider="groq")
+        self.assertNotIn("Hall of Ivory", denied["reply"])
+        allowed = self.chat_v2("Tell me about Hall of Ivory", max_output_tokens=240, expected_provider="groq")
+        self.assertEqual(allowed["reply"], "Hall of Ivory")
 
     def test_valid_groq_cap_is_forwarded_and_metadata_preserved(self):
         result = self.chat_v2("hello", max_output_tokens=960, expected_provider="groq")
@@ -92,6 +103,11 @@ class ChatV2Test(unittest.TestCase):
             })
             namespace = {
                 **vars(commands),
+                "acknowledge": acknowledge,
+                "CREATIVE_SAFE_REPLY": SAFE_REPLY,
+                "generic_creative_question": generic_creative_question,
+                "explicit_creative_intent": explicit_creative_intent,
+                "guard_reply": guard_reply,
                 "os": SimpleNamespace(environ={"HUGGY_PROVIDER": "groq"}),
                 "word_count": lambda value: len(value.split()),
                 "MAX_MESSAGE_WORDS": 120,

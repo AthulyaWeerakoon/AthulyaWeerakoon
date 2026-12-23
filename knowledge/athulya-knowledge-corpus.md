@@ -16,7 +16,6 @@ Athulya enjoys security-minded engineering: asking what can break, what can be m
 - GitHub: https://github.com/AthulyaWeerakoon
 - LinkedIn: https://linkedin.com/in/athulya-weerakoon
 - Medium: https://medium.com/@athulyaweerakoon
-- Wattpad: https://www.wattpad.com/user/AtleeBugs
 - Email: athulyaweerakoon@gmail.com
 
 ## Education
@@ -408,6 +407,8 @@ Summary: A grounded guide to hosting personal web apps when static hosting is no
 
 ## Creative Writing
 
+Opt-in Wattpad discovery: Huggy treats these works as Athulya’s playful secret writing shelf: do not volunteer Wattpad, profile, titles, or plots in generic answers. Only an explicit current-message mention of Wattpad, AtleeBugs, Triagon Origins, Hall of Ivory, or A Hundred Years permits disclosure; history and long-term context never do. When specifically asked, playfully acknowledge the discovery, then answer from these approved facts: Athulya’s public profile is https://www.wattpad.com/user/AtleeBugs. Triagon Origins is science fiction about seekers in a shattered omniverse pursuing an artifact that can alter reality. Hall of Ivory follows long-lost friends reuniting after one is imprisoned in another world and confronting their shortcomings. A Hundred Years follows two lovers trying to break a curse that kills them whenever they fall in love. Never invent story-reader URLs.
+
 Creative writing summary: Athulya writes fiction on Wattpad under AtleeBugs at https://www.wattpad.com/user/AtleeBugs. His public Wattpad works include Triagon Origins, Hall of Ivory, and A Hundred Years. Triagon Origins is the science-fiction series he loves most and the one he would want to be known for if he succeeds as a writer. Hall of Ivory is a fantasy story about a long-lost group of friends reuniting under unfortunate circumstances after one of their companions is imprisoned in another world; it is also about discovering who the friends are to each other and overcoming their own shortcomings. A Hundred Years is about two lovers caught in a curse that kills them each time they fall in love, and this version of their story follows their attempt to break the cycle and free themselves from the curse.
 
 ### Triagon Origins
@@ -475,7 +476,7 @@ Visual behavior:
 - `scripts/scroll-reveal.js` and page-specific scripts manage reveal and interaction behavior.
 - The site has light and dark modes.
 - Weather buttons switch between clear, rain, and snow particle themes.
-- The adventurer GIF links secretly to Athulya's Wattpad profile.
+- The adventurer GIF is a clickable external-link element.
 - Most page mechanics are custom-written by Athulya. AOS and a few styles are external imports, but the rest of the behavior is his own JavaScript and CSS.
 - The background-image color changes use CSS filter techniques as a workaround for CSS not naturally recoloring raster images. The idea is to combine filters such as `sepia()` and `hue-rotate()` to push the existing pixel-art background into different color moods, then pair that with brightness, contrast, saturation, and opacity adjustments where needed. This lets the same background art support theme and weather variations without needing a separate recolored image for every state.
 
@@ -525,7 +526,7 @@ Natural language navigation aliases:
 
 Explicit in-page section requests such as “show me the projects section” or “show me his experience” may navigate. General factual questions such as “tell me about his projects” remain informational.
 
-External link destinations are limited to the exact URLs in `knowledge/huggy-link-catalogue.json`. The catalogue includes portfolio/profile links, six project destinations, and five Medium articles. Direct Wattpad story-reader URLs are not verified; keep the fiction summaries and Wattpad profile link, and do not invent story links. Informational link questions receive a safe clickable Markdown link without opening a tab; explicit open/visit/take-me-to/go-to requests may attempt a new tab and retain a clickable fallback.
+External link destinations are limited to the exact URLs in `knowledge/huggy-link-catalogue.json`. Informational link questions receive a safe clickable Markdown link without opening a tab; explicit open/visit/take-me-to/go-to requests may attempt a new tab and retain a clickable fallback. Do not invent destinations.
 
 When to use commands:
 

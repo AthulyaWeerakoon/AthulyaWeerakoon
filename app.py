@@ -41,6 +41,13 @@ from conversation import (  # noqa: E402
     word_count,
 )
 from rate_limits import rate_limit_payload  # noqa: E402
+from creative_policy import (  # noqa: E402
+    SAFE_REPLY as CREATIVE_SAFE_REPLY,
+    acknowledge,
+    explicit_creative_intent,
+    generic_creative_question,
+    guard_reply,
+)
 
 
 _huggy: HuggyGemini | HuggyGroq | None = None
@@ -207,6 +214,7 @@ def _chat_response(
     completion_token_cap: int = 240,
     include_usage: bool = False,
 ) -> dict:
+    creative_allowed = explicit_creative_intent(message)
     if not message.strip():
         return _error_response(
             "Ask me something about Athulya first. I promise this works better with input."
@@ -241,13 +249,15 @@ def _chat_response(
         reply = command
     elif requires_article_clarification(message, catalogue):
         reply = "Which Medium article do you mean? I can help with a specific title from the listed articles."
+    elif generic_creative_question(message):
+        reply = CREATIVE_SAFE_REPLY
     else:
         huggy = get_huggy()
         if include_usage and provider == "groq":
             usage_result = huggy.answer_with_usage(
                 message,
-                chat_history_pairs=budgeted.accepted,
-                long_term_context=accepted_long_term_context,
+                chat_history_pairs=budgeted.accepted if creative_allowed else [],
+                long_term_context=accepted_long_term_context if creative_allowed else "",
                 max_output_tokens=completion_token_cap,
             )
             reply = usage_result["reply"]
@@ -257,12 +267,13 @@ def _chat_response(
         else:
             reply = huggy.answer(
                 message,
-                chat_history_pairs=budgeted.accepted,
-                long_term_context=accepted_long_term_context,
+                chat_history_pairs=budgeted.accepted if creative_allowed else [],
+                long_term_context=accepted_long_term_context if creative_allowed else "",
             )
             completion_tokens = None
             finish_reason = None
             rate_limit = getattr(huggy, "rate_limit_metadata", lambda: {})()
+        reply = guard_reply(reply, creative_allowed)
         if validate_frontend_command(reply, catalogue):
             validated = validate_frontend_command(reply, catalogue)
             expected = match_frontend_command(message)
@@ -278,6 +289,10 @@ def _chat_response(
     if include_usage and (finish_reason == "length" or not reply.strip()):
         incomplete = True
         reply = "I couldn't finish that answer within the response limit. Please try a shorter question."
+    if not (include_usage and incomplete):
+        reply = guard_reply(reply, creative_allowed)
+        if creative_allowed and not reply.startswith(("/open-link", "/navigate", "/open ")):
+            reply = acknowledge(reply, True)
     return {
         "reply": reply,
         "backend_refused": False,

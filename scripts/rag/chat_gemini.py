@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Iterable
 
 from commands import catalogue_prompt_block, match_frontend_command
+from creative_policy import explicit_creative_intent
 from conversation import render_history, render_retrieval_query
 
 
@@ -43,6 +44,8 @@ def build_prompt(
     retrieved_context: str,
     chat_history: str = "",
     long_term_context: str = "",
+    *,
+    include_wattpad: bool = True,
 ) -> str:
     context_block = retrieved_context if retrieved_context else "<no relevant context found>"
     history_block = chat_history if chat_history else "<no accepted chat history>"
@@ -70,7 +73,7 @@ For factual questions about Athulya, his work, his writing, his projects, or his
 
 For harmless small talk, greetings, thanks, compliments, and questions about Huggy's own UI character, answer naturally from the chatbot instructions without requiring retrieved knowledge.
 
-{catalogue_prompt_block()}
+{catalogue_prompt_block(include_wattpad=include_wattpad)}
 
 If a frontend command is appropriate, output only the command."""
 
@@ -155,10 +158,10 @@ class HuggyGemini:
         self.max_output_tokens = max_output_tokens
         self.thinking_level = thinking_level
 
-    def retrieved_context_for(self, message: str, include_scores: bool = False) -> str:
+    def retrieved_context_for(self, message: str, include_scores: bool = False, *, intent_message: str | None = None) -> str:
         started_at = time.perf_counter()
         log("Fetching relevant RAG context...", self.verbose)
-        results = self.retriever.fetch(message, self.max_chunks, self.score_threshold)
+        results = self.retriever.fetch(message, self.max_chunks, self.score_threshold, intent_message=intent_message or message)
         log_elapsed(f"Retrieved {len(results)} chunk(s)", started_at, self.verbose)
         from fetch_context import render_context
 
@@ -171,13 +174,15 @@ class HuggyGemini:
         chat_history: str = "",
         long_term_context: str = "",
         retrieval_query: str | None = None,
+        intent_message: str | None = None,
     ) -> str:
         return build_prompt(
             message,
             self.chatbot_context,
-            self.retrieved_context_for(retrieval_query or message),
+            self.retrieved_context_for(retrieval_query or message, intent_message=intent_message or message),
             chat_history=chat_history,
             long_term_context=long_term_context,
+            include_wattpad=explicit_creative_intent(intent_message or message),
         )
 
     def _contents_for(self, prompt: str) -> list:
@@ -207,15 +212,25 @@ class HuggyGemini:
             log(f"Matched frontend command: {command}", self.verbose)
             yield command
             return
-
-        history_pairs = chat_history_pairs or []
+        from creative_policy import SAFE_REPLY, generic_creative_question, explicit_creative_intent
+        permitted = explicit_creative_intent(message)
+        if generic_creative_question(message):
+            yield SAFE_REPLY
+            return
+        history_pairs = (chat_history_pairs or []) if permitted else []
+        long_term_context = long_term_context if permitted else ""
         prompt = self.prompt_for(
             message,
             chat_history=render_history(history_pairs),
             long_term_context=long_term_context,
             retrieval_query=render_retrieval_query(message, history_pairs, long_term_context),
+            intent_message=message,
         )
-        yield from self.stream_prompt(prompt)
+        text = "".join(self.stream_prompt(prompt))
+        from creative_policy import acknowledge, explicit_creative_intent, guard_reply
+        permitted = explicit_creative_intent(message)
+        text = guard_reply(text, permitted)
+        yield acknowledge(text, permitted)
 
     def stream_prompt(self, prompt: str) -> Iterable[str]:
         contents = self._contents_for(prompt)
