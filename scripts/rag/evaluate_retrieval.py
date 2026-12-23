@@ -18,6 +18,7 @@ class RetrievalCase:
     forbidden: tuple[str, ...] = ()
     expected_command: str | None = None
     expect_empty: bool = False
+    expect_no_command: bool = False
 
 
 def cases_for(required: tuple[str, ...], queries: list[str]) -> list[RetrievalCase]:
@@ -42,6 +43,16 @@ CASES += cases_for(
         "what is Athulya doing at Virtual System Solutions?",
         "what did Athulya do at WSO2?",
     ],
+)
+
+CASES += cases_for(
+    ("Lecturer", "October 2026", "present"),
+    ["what is Athulya's current job at APIIT?", "what is Athulya's current role?", "where does Athulya teach?", "when did Athulya become a lecturer?", "when did he start teaching at APIIT?"]
+)
+
+CASES += cases_for(
+    ("February 2026 to October 2026", "Virtual System Solutions"),
+    ["when did Athulya's VSS DevOps role end?", "what was the period of his VSS role?", "when did the Virtual System Solutions role end?"]
 )
 
 CASES += cases_for(
@@ -251,6 +262,9 @@ CASES += cases_for(
         "does Athulya write about web hosting?",
         "what is the forever-free chatbot article about?",
         "what did Athulya write about Huggy?",
+        "what is Athulya's ShuffleNet EfficientNet article about?",
+        "which article compares GitHub Pages hosting with HTTPS?",
+        "what article covers cheap AWS hosting with Cloudflare and Namecheap?",
     ],
 )
 
@@ -355,10 +369,12 @@ CASES += [
     RetrievalCase("show me articles", expected_command="/navigate articles"),
     RetrievalCase("take me to Athulya's Medium", expected_command="/open-link https://medium.com/@athulyaweerakoon"),
     RetrievalCase("open his Wattpad", expected_command="/open-link https://www.wattpad.com/user/AtleeBugs"),
-    RetrievalCase("open Triagon Origins", expected_command="/open-link https://www.wattpad.com/myworks/352689078-triagon-origins"),
-    RetrievalCase("open Hall of Ivory", expected_command="/open-link https://www.wattpad.com/myworks/394332711-the-hall-of-ivory"),
-    RetrievalCase("open A Hundred Years", expected_command="/open-link https://www.wattpad.com/myworks/408067856-a-hundred-years"),
-    RetrievalCase("visit https://example.com", expected_command="/open-link https://example.com"),
+    RetrievalCase("open Triagon Origins", expect_no_command=True),
+    RetrievalCase("open Hall of Ivory", expect_no_command=True),
+    RetrievalCase("open A Hundred Years", expect_no_command=True),
+    RetrievalCase("visit https://example.com", expect_no_command=True),
+    RetrievalCase("what is the Medium link?", required=("Contact And Public Links",), expect_no_command=True),
+    RetrievalCase("show me the GitHub link", required=("Contact And Public Links",), expect_no_command=True),
     RetrievalCase(
         "what about this? I worked on Open Banking at WSO2 and also wrote about MIPS processor architecture and pipeline registers during university tutoring",
         required=("Teaching And Tutoring", "WSO2"),
@@ -381,6 +397,8 @@ def check_case(case: RetrievalCase, retriever: Retriever, max_chunks: int, score
     command = match_frontend_command(case.query)
     if case.expected_command is not None:
         return command == case.expected_command, [], command
+    if case.expect_no_command:
+        return command is None, [], command
     if command is not None:
         return False, [], command
 

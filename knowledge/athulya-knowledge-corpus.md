@@ -2,7 +2,7 @@
 
 ## Identity Summary
 
-Athulya Weerakoon is a Computer Science and Engineering graduate from the University of Jaffna, Sri Lanka. He graduated with First Class Honours and a GPA of 3.75.
+Athulya Weerakoon is a Computer Science and Engineering graduate from the University of Jaffna, Sri Lanka. He graduated with First Class Honours and a GPA of 3.75. He is currently a Lecturer at APIIT in Sri Lanka, a role that began in October 2026.
 
 Athulya's strongest current direction is security engineering, supported by hands-on software, hardware, cybersecurity, infrastructure, cloud, DevOps, IAM, Open Banking security, and software engineering experience. He also builds across Rust tooling, LLM-powered applications, and embedded or FPGA-based systems.
 
@@ -31,17 +31,25 @@ Athulya enjoys security-minded engineering: asking what can break, what can be m
 
 ## Teaching And Tutoring
 
+Current lecturing role: Lecturer, APIIT in Sri Lanka, starting October 2026 and continuing to the present.
+
 Tutoring summary: During university, Athulya tutored friends and juniors. Some of his tutoring recordings still circulate among juniors. His most referenced tutoring recording was on Computer Architecture, especially MIPS processor architecture, processor pipelining, pipeline registers, and parallelization techniques. This reflects his ability to explain difficult engineering concepts clearly and practically.
 
 ## Experience
 
-Experience summary: Athulya has professional experience as a DevOps Engineer at Virtual System Solutions in Sri Lanka since February 2026, and as an Intern Software Engineer at WSO2 in Sri Lanka from February 2025 to August 2025. At Virtual System Solutions, he contributes to automation, site reliability, observability, consumer products, cloud-native ERP deployment, IAM, deployment automation, backup management, secure add-on integration, and payment gateway integration. At WSO2, he worked in a solutions and vertical-product context around Financial Services Accelerator 4.0, Open Banking compliant extensions, OBIE and NextGenPSD2 toolkits, API-based extension points, consent authorization customization, defects, documentation, JUnit tests, and Groovy integration tests.
+Experience summary: Athulya is a Lecturer at APIIT in Sri Lanka from October 2026 to the present, and previously held a DevOps Engineer role at Virtual System Solutions from February to October 2026. He was an Intern Software Engineer at WSO2 in Sri Lanka from February 2025 to August 2025. At Virtual System Solutions, he contributed to automation, site reliability, observability, consumer products, cloud-native ERP deployment, IAM, deployment automation, backup management, secure add-on integration, and payment gateway integration. At WSO2, he worked in a solutions and vertical-product context around Financial Services Accelerator 4.0, Open Banking compliant extensions, OBIE and NextGenPSD2 toolkits, API-based extension points, consent authorization customization, defects, documentation, JUnit tests, and Groovy integration tests.
 
-### DevOps Engineer, Virtual System Solutions, Sri Lanka
+### Lecturer, APIIT, Sri Lanka
 
-Period: Since February 2026
+Period: October 2026 to present
 
-Athulya contributes to automation, site reliability, observability, and consumer products offered by Virtual System Solutions.
+Portfolio page intro: Revolutionizing Higher Education in Sri Lanka.
+
+### DevOps Engineer, Virtual System Solutions (VSS), Sri Lanka
+
+Period: February 2026 to October 2026. Athulya's VSS role ended in October 2026.
+
+Athulya contributed to automation, site reliability, observability, and consumer products offered by Virtual System Solutions.
 
 Key work:
 
@@ -404,15 +412,11 @@ Creative writing summary: Athulya writes fiction on Wattpad under AtleeBugs at h
 
 ### Triagon Origins
 
-URL: https://www.wattpad.com/myworks/352689078-triagon-origins
-
 Genre: Science fiction
 
 Summary: Triagon Origins is set in a shattered omniverse where prophets carry the message of an artifact that can give its chosen owner one chance to alter reality. The story follows many people seeking wishes of their own, including a widowed soldier, a guilt-ridden cyborg, an engineered revolutionary, an orphan born to be a monster, and a young girl lost in the chaos. Athulya is rewriting it to appeal to more casual readers without losing its value.
 
 ### Hall Of Ivory
-
-URL: https://www.wattpad.com/myworks/394332711-the-hall-of-ivory
 
 Genre: Fantasy
 
@@ -421,8 +425,6 @@ Summary: Hall of Ivory follows Turren, the lonely adventurer and godslayer of Th
 Intro-style description: Turren was known by many names across his journeys: the lonely adventurer, the godslayer of Thales. He wandered a desolate land that once held a lush civilization, taking commissions alone until three old friends, Ellie, Mauk, and Lyla, draw him into a quest to rescue their once-companion from another world. For Turren, it begins as another commission, but for the others it matters dearer than life. The journey forces the group through legends, nightmare cities, old heartbreaks, and the question of whether they can find strength in each other before the past leads them to ruin.
 
 ### A Hundred Years
-
-URL: https://www.wattpad.com/myworks/408067856-a-hundred-years
 
 Genre: Speculative romance or reincarnation mystery
 
@@ -440,18 +442,21 @@ Main files:
 - `styles.css`: visual design, responsive layout, toolbar, article cards, footer, glass styling, mobile behavior.
 - `scripts/globals.js`: shared state and particle/theme configuration.
 - `scripts/util.js`: utility helpers used by the theme and background code.
-- `scripts/section-scroll.js`: section navigation, active menu highlighting, mobile menu open/close behavior.
-- `scripts/backdrop-scroll-control.js`: parallax-style background scroll behavior.
-- `scripts/theme-control.js`: light/dark mode and seasonal/weather theme control.
-- `scripts/particle-control.js`: rain/snow/particle effects.
-- `scripts/page-control.js`: intro expansion, article reveal behavior, weather button state.
+- `scripts/section-scroll.js` and `scripts/experience-scroll.js`: page-section and experience navigation behavior.
+- `scripts/backdrop-scroll-control.js`: backdrop scroll behavior.
+- `scripts/theme-control.js`: theme behavior.
+- `scripts/particle-control.js` and `scripts/weather-drag.js`: particle and weather interactions.
+- `scripts/page-control.js`, `scripts/article-disclosures.js`, and `scripts/expandable-mosaic-tiles.js`: page interactions and content presentation.
+- `scripts/huggy-chat.js`: Huggy widget, backend requests, message rendering, and local conversation persistence.
+
+Huggy's widget uses a readiness and page-scroll gate before becoming available. It stores chat display/history state in browser local storage when available; the portfolio page and footer remain static page content outside the chatbot flow.
 
 Page sections:
 
 - About: hero introduction, expandable intro text, project and Medium links, adventurer/weather card.
 - Articles: Medium article cards. The current cards are hard-coded in `index.html`.
 - Projects: project highlight cards linking to GitHub repositories or PRs.
-- Experience: WSO2 internship and Virtual System Solutions DevOps role.
+- Experience: Lecturer role at APIIT, Virtual System Solutions DevOps role, and WSO2 internship.
 - Skills: grouped skill cards.
 - Education: degree, activity, and certification cards.
 - Footer: email, GitHub, and CV link.
@@ -467,7 +472,7 @@ Navigation behavior:
 Visual behavior:
 
 - The page uses glass-like cards over layered pixel-art background images.
-- AOS is used for most section/card entrance animations, but not for the top/bottom toolbar or footer.
+- `scripts/scroll-reveal.js` and page-specific scripts manage reveal and interaction behavior.
 - The site has light and dark modes.
 - Weather buttons switch between clear, rain, and snow particle themes.
 - The adventurer GIF links secretly to Athulya's Wattpad profile.
@@ -518,111 +523,14 @@ Navigation examples:
 
 Natural language navigation aliases:
 
-- "show me the about section" means `/navigate about`
-- "go to the about section" means `/navigate about`
-- "show me the articles" means `/navigate articles`
-- "open the articles section" means `/navigate articles`
-- "show me the projects" means `/navigate projects`
-- "open the projects section" means `/navigate projects`
-- "show me his experience" means `/navigate experience`
-- "go to experience" means `/navigate experience`
-- "show me his skills" means `/navigate skills`
-- "open skills" means `/navigate skills`
-- "show me education" means `/navigate education`
-- "go to education" means `/navigate education`
+Explicit in-page section requests such as “show me the projects section” or “show me his experience” may navigate. General factual questions such as “tell me about his projects” remain informational.
 
-Open-link command:
-
-```text
-/open-link url
-```
-
-The chatbot may send any URL with `/open-link`. The frontend parser will decide whether the URL is allowed to open.
-
-Natural language link aliases:
-
-- "open Athulya's portfolio" means `/open-link https://athulyaweerakoon.xyz`
-- "open his GitHub" means `/open-link https://github.com/AthulyaWeerakoon`
-- "open his LinkedIn" means `/open-link https://linkedin.com/in/athulya-weerakoon`
-- "open his Medium" means `/open-link https://medium.com/@athulyaweerakoon`
-- "open his Wattpad" means `/open-link https://www.wattpad.com/user/AtleeBugs`
-- "open AtleeBugs" means `/open-link https://www.wattpad.com/user/AtleeBugs`
-- "email Athulya" means `/open-link mailto:athulyaweerakoon@gmail.com`
-
-Important public link commands:
-
-```text
-/open-link https://athulyaweerakoon.xyz
-```
-
-```text
-/open-link https://github.com/AthulyaWeerakoon
-```
-
-```text
-/open-link https://linkedin.com/in/athulya-weerakoon
-```
-
-```text
-/open-link https://medium.com/@athulyaweerakoon
-```
-
-```text
-/open-link https://www.wattpad.com/user/AtleeBugs
-```
-
-```text
-/open-link mailto:athulyaweerakoon@gmail.com
-```
-
-Project link commands:
-
-```text
-/open-link https://github.com/AthulyaWeerakoon/reference-implementation-nextgenpsd2
-```
-
-```text
-/open-link https://github.com/wso2/financial-services-accelerator/pull/716
-```
-
-```text
-/open-link https://github.com/AthulyaWeerakoon/ExamRegistrationUoJ
-```
-
-```text
-/open-link https://github.com/AthulyaWeerakoon/rustic-log-furnace
-```
-
-```text
-/open-link https://github.com/AthulyaWeerakoon/SinhalaConstitutionRAG
-```
-
-```text
-/open-link https://github.com/AthulyaWeerakoon/FlappyBirdVerilog
-```
-
-Article link commands:
-
-```text
-/open-link https://medium.com/@athulyaweerakoon/every-developer-should-learn-rust-at-least-once-281aecf9135d
-```
-
-```text
-/open-link https://medium.com/@athulyaweerakoon/i-tried-efficientnets-scaling-trick-on-shufflenet-3cf0d14e1107
-```
-
-```text
-/open-link https://medium.com/@athulyaweerakoon/github-for-https-web-hosting-ci-cd-ec3fcb49eec5
-```
-
-```text
-/open-link https://medium.com/@athulyaweerakoon/cheap-and-reliable-web-hosting-with-aws-cloudflare-namecheap-5727c22ec30c
-```
+External link destinations are limited to the exact URLs in `knowledge/huggy-link-catalogue.json`. The catalogue includes portfolio/profile links, six project destinations, and five Medium articles. Direct Wattpad story-reader URLs are not verified; keep the fiction summaries and Wattpad profile link, and do not invent story links. Informational link questions receive a safe clickable Markdown link without opening a tab; explicit open/visit/take-me-to/go-to requests may attempt a new tab and retain a clickable fallback.
 
 When to use commands:
 
-- If the user asks to see a page section, send only the matching `/navigate` command.
-- If the user asks to open a public profile, project, article, CV, or external page, send only the matching `/open-link` command.
+- If the user explicitly asks to see or go to a page section, send only the matching `/navigate` command.
+- For external destinations, send a command only for explicit open/visit intent and only when the exact destination is catalogued.
 - If the user asks a normal question, answer normally and do not send a command.
 - If the user asks for both an explanation and navigation, answer the explanation normally first. Do not send a command unless the frontend supports command-plus-message behavior.
 

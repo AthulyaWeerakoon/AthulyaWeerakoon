@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "sections": ["about", "articles", "projects", "experience", "skills", "education"],
+  "links": [
+    {"id":"portfolio","label":"Portfolio","url":"https://athulyaweerakoon.xyz/","aliases":["portfolio","website"]},
+    {"id":"github","label":"GitHub","url":"https://github.com/AthulyaWeerakoon","aliases":["github"]},
+    {"id":"linkedin","label":"LinkedIn","url":"https://linkedin.com/in/athulya-weerakoon","aliases":["linkedin"]},
+    {"id":"medium","label":"Medium","url":"https://medium.com/@athulyaweerakoon","aliases":["medium"]},
+    {"id":"wattpad","label":"Wattpad","url":"https://www.wattpad.com/user/AtleeBugs","aliases":["wattpad","atleebugs"]},
+    {"id":"obl-toolkits","label":"OBL Toolkits","url":"https://github.com/AthulyaWeerakoon/reference-implementation-nextgenpsd2","aliases":["obl toolkits","reference implementation nextgenpsd2"]},
+    {"id":"consent-authorization","label":"Consent Authorization","url":"https://github.com/wso2/financial-services-accelerator/pull/716","aliases":["consent authorization"]},
+    {"id":"exam-registration","label":"Exam Registration","url":"https://github.com/AthulyaWeerakoon/ExamRegistrationUoJ","aliases":["exam registration"]},
+    {"id":"rustic-log-furnace","label":"Rustic Log Furnace","url":"https://github.com/AthulyaWeerakoon/rustic-log-furnace","aliases":["rustic log furnace"]},
+    {"id":"sinhala-constitution-rag","label":"Sinhala Constitution RAG","url":"https://github.com/AthulyaWeerakoon/SinhalaConstitutionRAG","aliases":["sinhala constitution rag"]},
+    {"id":"flappy-bird-fpga","label":"Flappy Bird FPGA","url":"https://github.com/AthulyaWeerakoon/FlappyBirdVerilog","aliases":["flappy bird fpga"]},
+    {"id":"article-huggy","label":"A Forever-Free Chatbot for Your Portfolio","url":"https://medium.com/@athulyaweerakoon/a-forever-free-chatbot-for-your-portfolio-00b7a3a50e4d","aliases":["a forever-free chatbot for your portfolio"]},
+    {"id":"article-rust","label":"Every Developer Should Learn Rust at Least Once","url":"https://medium.com/@athulyaweerakoon/every-developer-should-learn-rust-at-least-once-281aecf9135d","aliases":["every developer should learn rust at least once"]},
+    {"id":"article-shufflenet","label":"I Tried EfficientNet's Scaling Trick on ShuffleNet","url":"https://medium.com/@athulyaweerakoon/i-tried-efficientnets-scaling-trick-on-shufflenet-3cf0d14e1107","aliases":["i tried efficientnet's scaling trick on shufflenet"]},
+    {"id":"article-github-hosting","label":"GitHub for HTTPS Web Hosting CI/CD","url":"https://medium.com/@athulyaweerakoon/github-for-https-web-hosting-ci-cd-ec3fcb49eec5","aliases":["github for https web hosting ci/cd"]},
+    {"id":"article-aws-hosting","label":"Cheap and Reliable Web Hosting with AWS, Cloudflare, Namecheap","url":"https://medium.com/@athulyaweerakoon/cheap-and-reliable-web-hosting-with-aws-cloudflare-namecheap-5727c22ec30c","aliases":["cheap and reliable web hosting"]}
+  ]
+}

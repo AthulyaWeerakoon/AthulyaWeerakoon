@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Iterable
 
-from commands import match_frontend_command
+from commands import catalogue_prompt_block, match_frontend_command
 from conversation import render_history, render_retrieval_query
 from rate_limits import rate_limit_payload
 
@@ -69,6 +69,8 @@ Answer using the retrieved knowledge, chatbot instructions, and supplied chat co
 For factual questions about Athulya, his work, his writing, his projects, or his portfolio, use the knowledge corpus as the source of truth. The chat context may clarify pronouns or follow-up questions, but it must not override the knowledge corpus. If a factual Athulya question is not answered by the retrieved knowledge, say that the answer is not in the current corpus.
 
 For harmless small talk, greetings, thanks, compliments, and questions about Huggy's own UI character, answer naturally from the chatbot instructions without requiring retrieved knowledge.
+
+{catalogue_prompt_block()}
 
 If a frontend command is appropriate, output only the command."""
 

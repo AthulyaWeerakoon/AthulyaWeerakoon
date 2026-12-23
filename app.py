@@ -22,7 +22,10 @@ from chat_groq import (  # noqa: E402
     DEFAULT_MODEL as DEFAULT_GROQ_MODEL,
     HuggyGroq,
 )
-from commands import match_frontend_command  # noqa: E402
+from commands import (  # noqa: E402
+    classify_link_intent, informational_link_reply, load_catalogue, match_frontend_command,
+    requires_article_clarification, sanitize_response_links, validate_frontend_command,
+)
 from conversation import (  # noqa: E402
     ContextBudgetError,
     DEFAULT_COMPACT_HISTORY_WORDS,
@@ -221,8 +224,13 @@ def _chat_response(
     )
 
     rate_limit = {}
-    if command := match_frontend_command(message):
+    catalogue = load_catalogue()
+    intent = classify_link_intent(message)
+    command = match_frontend_command(message)
+    if command:
         reply = command
+    elif requires_article_clarification(message, catalogue):
+        reply = "Which Medium article do you mean? I can help with a specific title from the listed articles."
     else:
         huggy = get_huggy()
         reply = huggy.answer(
@@ -231,6 +239,17 @@ def _chat_response(
             long_term_context=accepted_long_term_context,
         )
         rate_limit = getattr(huggy, "rate_limit_metadata", lambda: {})()
+        if validate_frontend_command(reply, catalogue):
+            validated = validate_frontend_command(reply, catalogue)
+            expected = match_frontend_command(message)
+            if intent == "go" and validated == expected:
+                reply = validated
+            else:
+                reply = informational_link_reply(message, catalogue) or "I can point you there—ask me to open or visit it if you'd like to go."
+        elif reply.lstrip().startswith(("/navigate", "/open-link", "/open ")):
+            reply = "I can only navigate to verified portfolio sections and catalogue links. Ask me about a destination, and I’ll help without guessing."
+        else:
+            reply = sanitize_response_links(reply, catalogue)
 
     return {
         "reply": reply,
