@@ -29,36 +29,9 @@ Install Wrangler if needed:
 npm install -g wrangler
 ```
 
-Copy the config template:
+Use `wrangler.toml.example` as a reference and manually merge the required settings into your local config. Do not overwrite an existing local `wrangler.toml`.
 
-```bash
-cd cloudflare/huggy-worker
-cp wrangler.toml.example wrangler.toml
-```
-
-Edit `wrangler.toml`:
-
-```toml
-HUGGY_SPACE_URL = "https://atleebugs-huggy.hf.space"
-ALLOWED_ORIGIN = "https://athulyaweerakoon.xyz"
-HUGGY_CONTEXT_WORDS = "552"
-HUGGY_CONTEXT_TOKENS = "1000"
-HUGGY_SHARED_DAILY_REQUESTS = "1000"
-HUGGY_SHARED_DAILY_TOKENS = "200000"
-HUGGY_FAIR_USER_COUNT = "10"
-HUGGY_AVERAGE_OUTPUT_TOKENS = "160"
-HUGGY_UPSTREAM_START_TIMEOUT_MS = "15000"
-HUGGY_WAKE_RETRY_AFTER_SECONDS = "3"
-# Optional conversation limits. Keep these aligned with the Hugging Face Space.
-# HUGGY_MAX_MESSAGE_WORDS = "160"
-# HUGGY_MAX_HISTORY_WORDS = "700"
-# HUGGY_MAX_LONG_TERM_WORDS = "360"
-# HUGGY_COMPACT_HISTORY_WORDS = "900"
-# HUGGY_COMPACT_TARGET_WORDS = "220"
-# Optional:
-# HUGGY_DAILY_REQUEST_LIMIT = "8"
-# HUGGY_DAILY_WEIGHTED_WORD_LIMIT = "4800"
-```
+The tracked template sets `HUGGY_OUTPUT_PROVIDER = "groq"`. Set it to `"gemini"` only when the Space's trusted `HUGGY_PROVIDER` is Gemini. If missing or unknown, chat safely refuses before calling the Space. `HUGGY_DAILY_REQUEST_LIMIT` is a per-IP daily baseline-unit limit (default 17); one unit is 240 completion tokens. Groq may be asked for up to four units in one answer, bounded by remaining units. Gemini stays at 240 tokens.
 
 Use the Space app URL, not `https://huggingface.co/spaces/AtleeBugs/Huggy`.
 
@@ -76,18 +49,9 @@ binding = "HUGGY_RATE_LIMIT_KV"
 id = "your-kv-namespace-id"
 ```
 
-The default budget is tuned for Groq `openai/gpt-oss-20b` free-plan limits:
+Quota uses approximate per-IP accounting in KV, keyed by hashed client IP and UTC date. Records use `{version:2,usedUnits}`; same-day legacy `{requests,...}` entries migrate with `usedUnits=requests`. Each successful chat/compaction costs at least one unit. Measured Groq usage is rounded up per 240 completion tokens; if usage is missing or invalid, the Worker charges the full allowed cap. Refusals and upstream errors are uncharged; wake checks cost zero. KV read/modify/write is not atomic, so overlapping requests or cross-region delay can overspend or undercount; this is a fair-use guard, not a strict spend limit.
 
-```text
-shared daily request pool = 1000 requests per day
-shared daily token pool = 200000 tokens per day
-fair user count = 10
-reserved average output = 160 tokens per answered request
-daily requests per IP = about 17
-daily weighted words per IP = about 9538
-```
-
-The request limit matters because every answered request carries Huggy's base context, even if the visitor only types a tiny message. Weighted words count that always-included context plus the incoming payload. Payload words are retained as telemetry, while the weighted budget is the enforced token-cost estimate.
+Production requires the `HUGGY_RATE_LIMIT_KV` binding. Missing KV or a preflight read error returns CORS-bearing `503 quota_storage_unavailable` without an upstream call, including wake checks. In-memory counters are enabled only with `HUGGY_DEV_MEMORY_QUOTA = "true"` in a development/test environment; do not configure that flag in production. A post-answer KV write failure preserves the answer and reports `counted: false` plus `quota_storage_unavailable` metadata.
 
 Wake-up is deliberately asynchronous across the Worker and browser. The Worker uses public GET checks for the Space root and Hugging Face runtime status; it never invokes a Gradio wake-up endpoint. Pending states return `202` with `retry-after`, and the portfolio retries with backoff.
 
@@ -101,7 +65,7 @@ Configure `HUGGY_SPACE_REPO_ID` as `owner/repo`; optional
 `HUGGY_PUBLIC_ROOT_TIMEOUT_MS` and `HUGGY_HUB_TIMEOUT_MS` default to 8000 and
 10000 milliseconds.
 
-The Worker only commits usage after Huggy returns a non-refused answer. Backend-refused responses, upstream errors, and `wakeup` do not count against the daily budget because they do not spend LLM tokens.
+The Worker commits units only after a successful v2 chat or compaction response. Backend refusals, upstream errors (including provider 429), and wake checks are uncharged. Chat responses must match the trusted provider and requested cap in Space metadata; a mismatch is rejected and never retried through legacy `chat`.
 
 Set the same shared secret you configured in the Hugging Face Space:
 
@@ -155,20 +119,7 @@ The Worker also copies those headers onto the HTTP response when available:
 
 It also mirrors them with a `huggy-` prefix, for example `huggy-x-ratelimit-remaining-tokens`, so frontend code can read them even if another layer later uses the original header names.
 
-For chat and context-compaction requests, the Worker also adds its own daily IP budget metadata to `metadata.worker_rate_limit` and exposes these Worker-owned headers:
-
-- `huggy-worker-ratelimit-limit-requests`
-- `huggy-worker-ratelimit-used-requests`
-- `huggy-worker-ratelimit-remaining-requests`
-- `huggy-worker-ratelimit-limit-payload-words`
-- `huggy-worker-ratelimit-used-payload-words`
-- `huggy-worker-ratelimit-requested-payload-words`
-- `huggy-worker-ratelimit-remaining-payload-words`
-- `huggy-worker-ratelimit-limit-weighted-words`
-- `huggy-worker-ratelimit-used-weighted-words`
-- `huggy-worker-ratelimit-requested-weighted-words`
-- `huggy-worker-ratelimit-remaining-weighted-words`
-- `huggy-worker-ratelimit-reset-seconds`
+For chat, compaction, and wake checks, `metadata.worker_rate_limit` contains only `provider`, `daily_unit_limit`, `used_units`, `remaining_units`, `charged_units`, `counted`, `reset_seconds`, and `reset_at`. Worker headers mirror the unit counters (`huggy-worker-ratelimit-daily-unit-limit`, `...-used-units`, `...-remaining-units`, `...-charged-units`, `...-counted`, and `...-reset-seconds`). Provider rate-limit headers remain separately copied from Huggy.
 
 When the Worker blocks a visitor for the daily IP budget, it returns HTTP `429`, a `retry-after` header, and the same Huggy-style response shape:
 

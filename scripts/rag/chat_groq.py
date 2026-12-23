@@ -242,6 +242,60 @@ class HuggyGroq:
         )
         return "".join(self.stream_prompt(prompt)).strip()
 
+    def answer_with_usage(
+        self,
+        message: str,
+        *,
+        chat_history_pairs: list | None = None,
+        long_term_context: str = "",
+        max_output_tokens: int | None = None,
+    ) -> dict:
+        """Make one non-streaming answer call and return its own usage and headers."""
+        if command := match_frontend_command(message):
+            return {
+                "reply": command,
+                "completion_tokens": 0,
+                "finish_reason": "stop",
+                "rate_limit": {},
+            }
+        history_pairs = chat_history_pairs or []
+        prompt = self.prompt_for(
+            message,
+            chat_history=render_history(history_pairs),
+            long_term_context=long_term_context,
+            retrieval_query=render_retrieval_query(message, history_pairs, long_term_context),
+        )
+        raw_response = self.client.chat.completions.with_raw_response.create(
+            model=self.model,
+            messages=[{"role": "user", "content": prompt}],
+            max_completion_tokens=(
+                self.max_output_tokens if max_output_tokens is None else max_output_tokens
+            ),
+            temperature=0.4,
+            top_p=0.95,
+            reasoning_effort="low",
+            include_reasoning=False,
+            stream=False,
+        )
+        completion = raw_response.parse()
+        choice = completion.choices[0]
+        content = getattr(getattr(choice, "message", None), "content", None)
+        usage = getattr(getattr(completion, "usage", None), "completion_tokens", None)
+        if isinstance(usage, bool) or not isinstance(usage, int) or usage < 0:
+            usage = None
+        status_code = getattr(raw_response, "status_code", None)
+        rate_limit = rate_limit_payload(
+            getattr(raw_response, "headers", None),
+            provider="groq",
+            status_code=status_code,
+        )
+        return {
+            "reply": content if isinstance(content, str) else "",
+            "completion_tokens": usage,
+            "finish_reason": getattr(choice, "finish_reason", None),
+            "rate_limit": rate_limit,
+        }
+
     def answer(
         self,
         message: str,

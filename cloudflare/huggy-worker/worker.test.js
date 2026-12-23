@@ -7,6 +7,8 @@ const env = {
   HUGGY_SPACE_REPO_ID: "AtleeBugs/Huggy",
   HUGGY_CLOUDFLARE_SECRET: "test-secret",
   HUGGY_DAILY_REQUEST_LIMIT: "100",
+  HUGGY_DEV_MEMORY_QUOTA: "true",
+  HUGGY_OUTPUT_PROVIDER: "groq",
   HUGGY_PUBLIC_ROOT_TIMEOUT_MS: "30",
   HUGGY_HUB_TIMEOUT_MS: "30",
 };
@@ -30,6 +32,22 @@ async function wake(responses, overrides = {}, ip = "192.0.2.9") {
   } finally {
     globalThis.fetch = originalFetch;
   }
+}
+
+async function chat(body = { message: "hello" }, overrides = {}, ip = "192.0.2.31", upstreamPayload = {}) {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return Response.json({ data: [upstreamPayload] });
+  };
+  try {
+    const request = new Request("https://worker.example/api/huggy/chat", {
+      method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: JSON.stringify(body),
+    });
+    const response = await worker.fetch(request, { ...env, ...overrides });
+    return { response, payload: await response.json(), calls };
+  } finally { globalThis.fetch = originalFetch; }
 }
 
 const root = (status = 200, body = "ok") => new Response(body, { status });
@@ -165,9 +183,10 @@ test("invalid configuration and quota denial make no outbound requests", async (
   const invalid = await wake([], { HUGGY_SPACE_URL: "http://bad/" });
   assert.equal(invalid.response.status, 502);
   assert.equal(invalid.calls.length, 0);
-  const denied = await wake([], { HUGGY_DAILY_REQUEST_LIMIT: "1", HUGGY_DAILY_WEIGHTED_WORD_LIMIT: "1" });
-  assert.equal(denied.response.status, 429);
-  assert.equal(denied.calls.length, 0);
+  const unavailable = await wake([], { HUGGY_DEV_MEMORY_QUOTA: "false", HUGGY_RATE_LIMIT_KV: undefined });
+  assert.equal(unavailable.response.status, 503);
+  assert.equal(unavailable.payload.metadata.error, "quota_storage_unavailable");
+  assert.equal(unavailable.calls.length, 0);
 });
 
 test("daily quota replies vary while retaining the Worker-specific 429 marker", async () => {
@@ -175,8 +194,11 @@ test("daily quota replies vary while retaining the Worker-specific 429 marker", 
   try {
     const replies = [];
     for (const [index, random] of [0, 0.99].entries()) {
+      const ip = `198.51.100.${index + 20}`;
+      await chat({ message: "hello" }, { HUGGY_DAILY_REQUEST_LIMIT: "1" }, ip,
+        { reply: "ok", backend_refused: false, metadata: { provider: "groq", completion_token_cap: 240, completion_tokens: 0 } });
       Math.random = () => random;
-      const result = await wake([], { HUGGY_DAILY_WEIGHTED_WORD_LIMIT: "1" }, `198.51.100.${index + 20}`);
+      const result = await chat({ message: "again" }, { HUGGY_DAILY_REQUEST_LIMIT: "1" }, ip);
       assert.equal(result.response.status, 429);
       assert.equal(result.payload.metadata.error, "worker_daily_rate_limited");
       assert.equal(result.payload.backend_refused, true);
@@ -217,9 +239,261 @@ test("chat retains authenticated Gradio POST and SSE GET behavior", async () => 
   } finally {
     globalThis.fetch = originalFetch;
   }
-  assert.match(calls[0].url, /gradio_api\/call\/chat$/);
+  assert.match(calls[0].url, /gradio_api\/call\/chat_v2$/);
   assert.equal(calls[0].init.method, "POST");
   assert.equal(calls[0].init.headers["x-huggy-secret"], "test-secret");
-  assert.match(calls[1].url, /gradio_api\/call\/chat\/e$/);
+  assert.match(calls[1].url, /gradio_api\/call\/chat_v2\/e$/);
   assert.equal(calls[1].init.method, "GET");
+});
+
+test("chat v2 ignores browser quota knobs and sends trusted provider/cap in exact order", async () => {
+  let captured;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, init) => {
+    captured = JSON.parse(init.body).data;
+    return Response.json({ data: [{ reply: "ok", backend_refused: false,
+      metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: 241 } }] });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/huggy/chat", {
+      method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.99" },
+      body: JSON.stringify({ message: "hello", max_output_tokens: 9999, expected_provider: "evil", chat_history: [], long_term_context: { summary: "" } }),
+    }), { ...env, HUGGY_DAILY_REQUEST_LIMIT: "4" });
+    const payload = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(captured, ["hello", [], { summary: "" }, 960, "groq"]);
+    assert.equal(payload.metadata.worker_rate_limit.charged_units, 2);
+    assert.equal(payload.metadata.worker_rate_limit.counted, true);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("measured usage charges ceil completion tokens per 240-token baseline, minimum one", async () => {
+  for (const [index, [usage, expected]] of [[0, 1], [1, 1], [240, 1], [241, 2], [480, 2], [481, 3], [720, 3], [721, 4], [960, 4]].entries()) {
+    const ip = `192.0.2.${index + 1}`;
+    const result = await chat({ message: "hello" }, { HUGGY_DAILY_REQUEST_LIMIT: "4" }, ip,
+      { reply: "ok", backend_refused: false, metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: usage } });
+    assert.equal(result.payload.metadata.worker_rate_limit.charged_units, expected, `usage=${usage}`);
+  }
+});
+
+test("missing or invalid usage charges full allowed cap; legacy requests migrate", async () => {
+  const store = new Map();
+  const kv = {
+    async get(key) { return store.has(key) ? JSON.parse(store.get(key)) : null; },
+    async put(key, value) { store.set(key, value); },
+  };
+  const ip = "203.0.113.77";
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const suffix = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+  const today = new Date().toISOString().slice(0, 10);
+  store.set(`huggy:daily:${today}:${suffix}`, JSON.stringify({ requests: 1, weightedWords: 999 }));
+  const result = await chat({ message: "hello" }, { HUGGY_RATE_LIMIT_KV: kv, HUGGY_DAILY_REQUEST_LIMIT: "5" }, ip,
+    { reply: "ok", backend_refused: false, metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: 9999 } });
+  assert.equal(result.payload.metadata.worker_rate_limit.charged_units, 4);
+  const migrated = JSON.parse(store.get(`huggy:daily:${today}:${suffix}`));
+  assert.deepEqual(Object.keys(migrated).sort(), ["usedUnits", "version"]);
+  assert.equal(migrated.version, 2);
+  assert.equal(migrated.usedUnits, 5);
+});
+
+test("missing production KV and KV read failures fail closed before upstream including wake", async () => {
+  const noKv = await chat({ message: "hello" }, { HUGGY_DEV_MEMORY_QUOTA: "false", HUGGY_RATE_LIMIT_KV: undefined });
+  assert.equal(noKv.response.status, 503);
+  assert.equal(noKv.payload.metadata.error, "quota_storage_unavailable");
+  assert.equal(noKv.response.headers.get("access-control-allow-origin"), env.ALLOWED_ORIGIN || "https://athulyaweerakoon.xyz");
+  assert.equal(noKv.calls.length, 0);
+  const readFail = await chat({ message: "hello" }, { HUGGY_RATE_LIMIT_KV: { get: async () => { throw Error("kv down"); } } });
+  assert.equal(readFail.response.status, 503);
+  assert.equal(readFail.calls.length, 0);
+  const wakeFail = await wake([], { HUGGY_DEV_MEMORY_QUOTA: "false", HUGGY_RATE_LIMIT_KV: undefined });
+  assert.equal(wakeFail.response.status, 503);
+  assert.equal(wakeFail.calls.length, 0);
+});
+
+test("malformed present KV records fail closed without overwrite or upstream", async () => {
+  for (const bad of [{ version: 2, usedUnits: -1 }, { version: 2, usedUnits: 1, extra: true }, { version: 2 }, { requests: "invalid" }]) {
+    let puts = 0;
+    const result = await chat({ message: "hello" }, {
+      HUGGY_RATE_LIMIT_KV: { get: async () => bad, put: async () => { puts += 1; } },
+    }, "203.0.113.79");
+    assert.equal(result.response.status, 503);
+    assert.equal(result.payload.metadata.error, "quota_storage_unavailable");
+    assert.equal(result.response.headers.get("access-control-allow-origin"), "https://athulyaweerakoon.xyz");
+    assert.equal(result.calls.length, 0);
+    assert.equal(puts, 0);
+  }
+});
+
+test("CORS exposes emitted daily-unit headers and production ignores spoofable forwarded IP", async () => {
+  const preflight = await worker.fetch(new Request("https://worker.example/api/huggy/chat", { method: "OPTIONS" }), env);
+  const exposed = preflight.headers.get("access-control-expose-headers");
+  for (const name of ["huggy-worker-ratelimit-daily-unit-limit", "huggy-worker-ratelimit-used-units",
+    "huggy-worker-ratelimit-remaining-units", "huggy-worker-ratelimit-charged-units",
+    "huggy-worker-ratelimit-counted", "huggy-worker-ratelimit-reset-seconds"]) {
+    assert.ok(exposed.includes(name), name);
+  }
+
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; return Response.json({ data: [{}] }); };
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/huggy/chat", {
+      method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.222" },
+      body: JSON.stringify({ message: "hello" }),
+    }), { ...env, HUGGY_DEV_MEMORY_QUOTA: "false", HUGGY_RATE_LIMIT_KV: { get: async () => null } });
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).metadata.error, "quota_storage_unavailable");
+    assert.equal(calls, 0);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("post-success KV write failure keeps answer successful and uncounted", async () => {
+  const result = await chat({ message: "hello" }, { HUGGY_RATE_LIMIT_KV: { get: async () => null, put: async () => { throw Error("write down"); } } }, "203.0.113.78",
+    { reply: "answer", backend_refused: false, metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: 20 } });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.payload.reply, "answer");
+  assert.equal(result.payload.metadata.quota_storage_unavailable, true);
+  assert.equal(result.payload.metadata.worker_rate_limit.counted, false);
+});
+
+test("unknown provider refuses without upstream and compact remains two args, one unit", async () => {
+  const unknown = await chat({ message: "hello" }, { HUGGY_OUTPUT_PROVIDER: "" }, "203.0.113.80");
+  assert.equal(unknown.response.status, 503);
+  assert.equal(unknown.calls.length, 0);
+
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return Response.json({ data: [{ long_term_context: { summary: "brief" }, backend_refused: false, accepted_history: [], ignored_end_history: [], ignored_history: [], metadata: {} }] });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/huggy/compact-context", {
+      method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.81" },
+      body: JSON.stringify({ chat_history: [{ user: "x", assistant: "y" }] }),
+    }), env);
+    const payload = await response.json();
+    assert.equal(JSON.parse(calls[0].init.body).data.length, 2);
+    assert.equal(payload.metadata.worker_rate_limit.charged_units, 1);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("partial or malformed compaction responses fail and consume no units", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ data: [{ long_term_context: { summary: 42 }, backend_refused: false }] });
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/huggy/compact-context", {
+      method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.112" },
+      body: JSON.stringify({ chat_history: [{ user: "q", assistant: "a" }] }),
+    }), env);
+    const payload = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(payload.error, "invalid_compaction_response");
+    assert.equal(payload.metadata.worker_rate_limit.counted, false);
+    assert.equal(payload.metadata.worker_rate_limit.charged_units, 0);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("provider 429 and v2 contract mismatch are unbilled without old-chat fallback", async () => {
+  const provider429 = await chat({ message: "hello" }, {}, "203.0.113.90", {
+    reply: "busy", backend_refused: true,
+    metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: null,
+      rate_limit: { error: "rate_limited", headers: { "retry-after": "4" } } },
+  });
+  assert.equal(provider429.response.status, 429);
+  assert.equal(provider429.response.headers.get("retry-after"), "4");
+  assert.equal(provider429.payload.metadata.worker_rate_limit.counted, false);
+  assert.equal(provider429.calls.length, 1);
+  assert.match(provider429.calls[0].url, /call\/chat_v2$/);
+
+  const mismatch = await chat({ message: "hello" }, {}, "203.0.113.91", {
+    reply: "unsafe", backend_refused: false,
+    metadata: { provider: "gemini", completion_token_cap: 240, completion_tokens: 1 },
+  });
+  assert.equal(mismatch.response.status, 502);
+  assert.equal(mismatch.payload.metadata.error, "chat_contract_mismatch");
+  assert.equal(mismatch.payload.metadata.worker_rate_limit.counted, false);
+  assert.equal(mismatch.calls.length, 1);
+  assert.match(mismatch.calls[0].url, /call\/chat_v2$/);
+});
+
+test("previous UTC-day KV record does not carry into today's unit quota", async () => {
+  const store = new Map();
+  const kv = { async get(key) { return store.has(key) ? JSON.parse(store.get(key)) : null; }, async put(key, value) { store.set(key, value); } };
+  const ip = "203.0.113.111";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  store.set(`huggy:daily:${yesterday}:${hash}`, JSON.stringify({ version: 2, usedUnits: 17 }));
+  const todayResult = await chat({ message: "hello" }, { HUGGY_RATE_LIMIT_KV: kv, HUGGY_DAILY_REQUEST_LIMIT: undefined }, ip,
+    { reply: "ok", backend_refused: false, metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: 1 } });
+  assert.equal(todayResult.response.status, 200);
+  assert.equal(todayResult.payload.metadata.worker_rate_limit.used_units, 1);
+  assert.equal(todayResult.payload.metadata.worker_rate_limit.daily_unit_limit, 17);
+});
+
+test("default daily unit allowance remains 17", async () => {
+  const result = await chat({ message: "hello" }, { HUGGY_DAILY_REQUEST_LIMIT: undefined }, "198.51.100.188",
+    { reply: "ok", backend_refused: false, metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: 1 } });
+  assert.equal(result.payload.metadata.worker_rate_limit.daily_unit_limit, 17);
+});
+
+test("Gradio start/result network and body-read failures stay CORS-bearing and unbilled", async () => {
+  const failures = [
+    { stage: "start-fetch", fetch: async () => { throw Error("sensitive transport detail"); } },
+    { stage: "start-body", fetch: async () => ({ ok: true, text: async () => { throw Error("secret body detail"); } }) },
+    { stage: "result-fetch", fetch: async (_url, _init, calls) => calls === 1 ? Response.json({ event_id: "event" }) : Promise.reject(Error("result network")) },
+    { stage: "result-body", fetch: async (_url, _init, calls) => calls === 1 ? Response.json({ event_id: "event" }) : ({ ok: true, text: async () => { throw Error("sensitive stream body"); } }) },
+  ];
+  for (const [index, item] of failures.entries()) {
+    let requests = 0;
+    let puts = 0;
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (...args) => item.fetch(...args, ++requests);
+    try {
+      const kv = { get: async () => null, put: async () => { puts += 1; } };
+      const response = await worker.fetch(new Request("https://worker.example/api/huggy/chat", {
+        method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": `203.0.113.${130 + index}` },
+        body: JSON.stringify({ message: "hello" }),
+      }), { ...env, HUGGY_RATE_LIMIT_KV: kv });
+      const payload = await response.json();
+      assert.equal(response.status, 502, item.stage);
+      assert.equal(response.headers.get("access-control-allow-origin"), "https://athulyaweerakoon.xyz");
+      assert.equal(payload.backend_refused, true);
+      assert.equal(payload.metadata.worker_rate_limit.counted, false);
+      assert.match(payload.reply, /couldn't reach/i);
+      assert.doesNotMatch(JSON.stringify(payload), /sensitive|secret body|result network/);
+      assert.equal(puts, 0);
+    } finally { globalThis.fetch = originalFetch; }
+  }
+});
+
+test("raw Gradio 429 at either stage passes retry-after as a distinct unbilled provider limit", async () => {
+  for (const stage of ["start", "result"]) {
+    let requests = 0;
+    let puts = 0;
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => {
+      requests += 1;
+      if (stage === "result" && requests === 1) return Response.json({ event_id: "event" });
+      return new Response("private upstream diagnostics", { status: 429, headers: { "retry-after": "7" } });
+    };
+    try {
+      const kv = { get: async () => null, put: async () => { puts += 1; } };
+      const response = await worker.fetch(new Request("https://worker.example/api/huggy/chat", {
+        method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": stage === "start" ? "203.0.113.140" : "203.0.113.141" },
+        body: JSON.stringify({ message: "hello" }),
+      }), { ...env, HUGGY_RATE_LIMIT_KV: kv });
+      const payload = await response.json();
+      assert.equal(response.status, 429, stage);
+      assert.equal(response.headers.get("retry-after"), "7");
+      assert.equal(response.headers.get("access-control-allow-origin"), "https://athulyaweerakoon.xyz");
+      assert.equal(payload.metadata.rate_limit.error, "rate_limited");
+      assert.equal(payload.metadata.error, undefined);
+      assert.equal(payload.metadata.worker_rate_limit.counted, false);
+      assert.equal(payload.backend_refused, true);
+      assert.doesNotMatch(JSON.stringify(payload), /private upstream diagnostics/);
+      assert.equal(puts, 0);
+    } finally { globalThis.fetch = originalFetch; }
+  }
 });

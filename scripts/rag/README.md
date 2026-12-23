@@ -168,6 +168,8 @@ The visible Gradio chat works normally in local/dev mode and receives recent ses
 
 Wake-up is handled entirely by the Cloudflare Worker using public GET checks for the Space root and Hugging Face runtime status; it is not a Gradio API endpoint.
 
+The backward-compatible `chat` API still accepts three inputs and keeps its 240-token default. The Worker uses a separate five-input `chat_v2` API in this order: message, history, long-term context, maximum output tokens, expected provider. Its response metadata reports the server-selected provider/cap, completion usage when Groq reports it, and finish reason. The Worker is authoritative for provider and cap values; browser quota fields are not trusted.
+
 `chat` accepts:
 
 ```json
