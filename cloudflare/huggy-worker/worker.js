@@ -45,6 +45,9 @@ const DAILY_LIMIT_REPLIES = [
   "The free-tier meter says we've been best friends for long enough today. Huggy will be back after reset.",
   "Huggy is cutting you off with warmth and fiscal responsibility. Daily limit reached for this IP.",
   "Tiny backend, big dreams, finite quota. You've hit today's Huggy limit for this IP.",
+  "Tiny backend, finite allowance. Huggy is done answering for today, but he will sit here dramatically for a bit.",
+  "Daily quota is gone. Huggy would love to answer, but the free-tier meter has filed a formal complaint.",
+  "Today's Huggy budget has left the chat. Try again after the reset.",
 ];
 
 const ROUTES = {
@@ -208,7 +211,7 @@ async function wakeupSpace(spaceUrl, repoId, env) {
     try { stage = JSON.parse(result.text)?.runtime?.stage; } catch { return rootTerminal ? wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502) : wakeResult("unknown", "unknown", "runtime_status_invalid", retryAfter); }
     if (["PAUSED", "BUILD_ERROR", "RUNTIME_ERROR", "CONFIG_ERROR", "NO_APP_FILE"].includes(stage)) return wakeResult("terminal", "waiting", "runtime_terminal", retryAfter, 502, stage);
     if (rootTerminal) return wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502, stage);
-    if (stage === "RUNNING" && rootUsable) return { status: 200, retryAfter, state: "waiting", payload: { reply: "Huggy is ready.", backend_refused: false, ready: true, metadata: { runtime_stage: stage, reason: "ready" } } };
+    if (stage === "RUNNING" && rootUsable) return { status: 200, retryAfter, state: "waiting", payload: { reply: randomReply(["Hi there! I'm ready when you are.", "Hello again! Huggy is here and ready to help.", "All set and ready to chat—what's on your mind?", "Hey! I'm back, ready for your questions."]), backend_refused: false, ready: true, metadata: { runtime_stage: stage, reason: "ready" } } };
     if (["APP_STARTING", "BUILDING", "RUNNING_APP_STARTING", "RUNNING_BUILDING"].includes(stage)) return wakeResult("pending", "waking", "startup_in_progress", retryAfter, 202, stage);
     if (["SLEEPING", "STOPPED"].includes(stage)) return wakeResult("pending", "wake-requested", "wake_requested_unconfirmed", retryAfter, 202, stage);
     if (stage === "RUNNING" || typeof stage !== "string" || !stage) return wakeResult("unknown", "unknown", "runtime_stage_unknown", retryAfter);
@@ -221,7 +224,18 @@ async function wakeupSpace(spaceUrl, repoId, env) {
 
 function wakeResult(kind, state, reason, retryAfter, status = 202, stage = null) {
   const pending = status === 202;
-  return { status, state, retryAfter, payload: { reply: pending ? "Huggy is still waking up." : "Huggy is not available.", backend_refused: true, ready: false, waking: pending, ...(pending ? {} : { error: "wakeup_failed" }), metadata: { error: pending ? "upstream_waking" : "wakeup_failed", runtime_stage: stage, reason, wakeup_state: kind, ...(pending ? { retry_after_seconds: retryAfter } : {}) } } };
+  const replies = kind === "terminal"
+    ? ["My chat home is unavailable right now and needs attention.", "I can't reach my chat home; it is unavailable at the moment."]
+    : state === "waking"
+      ? ["My chat home has confirmed startup, so I'm getting ready. Please check back in a moment.", "Startup is underway at my chat home. I'm not quite ready yet, but I'm on my way."]
+      : state === "wake-requested"
+        ? ["I've asked my chat home to wake up, but it hasn't confirmed startup yet. Please try again shortly.", "A wake-up request is on its way; my chat home hasn't confirmed it is starting. Give me a moment and retry."]
+        : ["I can't confirm my chat home is starting yet. Please try again in a little while.", "My chat home hasn't confirmed its status, so I can't say I'm waking yet. Check back shortly."];
+  return { status, state, retryAfter, payload: { reply: randomReply(replies), backend_refused: true, ready: false, waking: pending, ...(pending ? {} : { error: "wakeup_failed" }), metadata: { error: pending ? "upstream_waking" : "wakeup_failed", runtime_stage: stage, reason, wakeup_state: kind, ...(pending ? { retry_after_seconds: retryAfter } : {}) } } };
+}
+
+function randomReply(replies) {
+  return replies[Math.floor(Math.random() * replies.length)];
 }
 
 async function fetchWithBodyTimeout(url, options, timeoutMs, maxBytes) {

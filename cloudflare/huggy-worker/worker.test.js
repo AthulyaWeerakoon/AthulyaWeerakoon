@@ -11,7 +11,7 @@ const env = {
   HUGGY_HUB_TIMEOUT_MS: "30",
 };
 
-async function wake(responses, overrides = {}) {
+async function wake(responses, overrides = {}, ip = "192.0.2.9") {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
@@ -22,7 +22,7 @@ async function wake(responses, overrides = {}) {
   try {
     const request = new Request("https://worker.example/api/huggy/wakeup", {
       method: "POST",
-      headers: { "cf-connecting-ip": "192.0.2.9" },
+      headers: { "cf-connecting-ip": ip },
       body: "{}",
     });
     const response = await worker.fetch(request, { ...env, ...overrides });
@@ -78,6 +78,44 @@ test("runtime stage mapping", async () => {
   }
 });
 
+test("wake copy is warm and state-accurate without changing readiness or metadata", async () => {
+  const originalRandom = Math.random;
+  try {
+    for (const [random, stage, expectedState, expectedText] of [
+      [0, "APP_STARTING", "waking", /confirmed startup/i],
+      [0.99, "APP_STARTING", "waking", /startup is underway/i],
+      [0, "SLEEPING", "wake-requested", /hasn't confirmed startup/i],
+      [0.99, "SLEEPING", "wake-requested", /hasn't confirmed it is starting/i],
+      [0, "ODD", "unknown", /can't confirm.*starting/i],
+      [0.99, "ODD", "unknown", /hasn't confirmed its status/i],
+      [0, "PAUSED", null, /unavailable.*needs attention/i],
+      [0.99, "RUNTIME_ERROR", null, /unavailable at the moment/i],
+    ]) {
+      Math.random = () => random;
+      const result = await wake([root(), hub(stage)]);
+      assert.match(result.payload.reply, expectedText);
+      assert.equal(result.payload.ready, false);
+      assert.equal(result.response.headers.get("x-huggy-wakeup-state"), expectedState);
+      assert.equal(result.payload.metadata.runtime_stage, stage);
+      const terminal = ["PAUSED", "RUNTIME_ERROR"].includes(stage);
+      assert.equal(result.response.status, terminal ? 502 : 202);
+      assert.equal(result.payload.waking, !terminal);
+      assert.equal(result.payload.error, terminal ? "wakeup_failed" : undefined);
+      assert.equal(result.payload.metadata.error, terminal ? "wakeup_failed" : "upstream_waking");
+      assert.equal(result.payload.metadata.reason, terminal ? "runtime_terminal" : stage === "APP_STARTING" ? "startup_in_progress" : stage === "SLEEPING" ? "wake_requested_unconfirmed" : "runtime_stage_unknown");
+      assert.equal(result.payload.metadata.wakeup_state, terminal ? "terminal" : stage === "APP_STARTING" ? "pending" : stage === "SLEEPING" ? "pending" : "unknown");
+      assert.equal(result.response.headers.has("retry-after"), !terminal);
+      assert.equal(result.payload.metadata.retry_after_seconds, terminal ? undefined : 3);
+    }
+    Math.random = () => 0;
+    const ready = await wake([root(), hub("RUNNING")]);
+    assert.match(ready.payload.reply, /ready/i);
+    assert.equal(ready.payload.ready, true);
+    assert.equal(ready.payload.waking, undefined);
+    assert.equal(ready.response.status, 200);
+  } finally { Math.random = originalRandom; }
+});
+
 test("missing, malformed, and unrecognized runtime status remains unknown", async () => {
   for (const response of [Response.json({}), new Response("not-json"), hub("UNKNOWN")]) {
     const result = await wake([root(), response]);
@@ -130,6 +168,24 @@ test("invalid configuration and quota denial make no outbound requests", async (
   const denied = await wake([], { HUGGY_DAILY_REQUEST_LIMIT: "1", HUGGY_DAILY_WEIGHTED_WORD_LIMIT: "1" });
   assert.equal(denied.response.status, 429);
   assert.equal(denied.calls.length, 0);
+});
+
+test("daily quota replies vary while retaining the Worker-specific 429 marker", async () => {
+  const originalRandom = Math.random;
+  try {
+    const replies = [];
+    for (const [index, random] of [0, 0.99].entries()) {
+      Math.random = () => random;
+      const result = await wake([], { HUGGY_DAILY_WEIGHTED_WORD_LIMIT: "1" }, `198.51.100.${index + 20}`);
+      assert.equal(result.response.status, 429);
+      assert.equal(result.payload.metadata.error, "worker_daily_rate_limited");
+      assert.equal(result.payload.backend_refused, true);
+      assert.match(result.payload.reply, /Huggy|backend|quota|allowance/i);
+      assert.equal(result.calls.length, 0);
+      replies.push(result.payload.reply);
+    }
+    assert.notEqual(replies[0], replies[1]);
+  } finally { Math.random = originalRandom; }
 });
 
 test("Hub response is capped and body timeout is reported as hub_timeout", async () => {
