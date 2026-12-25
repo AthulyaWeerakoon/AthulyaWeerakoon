@@ -2066,6 +2066,10 @@ body {
   overflow: hidden;
 }
 
+html.type-on-load-enabled .type-on-load:not(.type-on-load-active) {
+  display: none;
+}
+
 html.js .intro-expanded[hidden] {
   display: none;
 }

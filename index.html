@@ -38,6 +38,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <script>
     document.documentElement.classList.add('js', 'nav-enhanced');
+    document.documentElement.classList.add('type-on-load-enabled');
     window.scrollControlsFallback = function () {
       document.documentElement.classList.remove('nav-enhanced');
       document.documentElement.classList.add('scroll-controls-fallback');
@@ -753,7 +754,7 @@
   <script src="scripts/scroll-reveal.js"></script>
   <script src="scripts/experience-scroll.js"></script>
   <script src="scripts/expandable-mosaic-tiles.js"></script>
-  <script src="scripts/type-on-load.js"></script>
+  <script src="scripts/type-on-load.js" onerror="document.documentElement.classList.remove('type-on-load-enabled')"></script>
   <script src="scripts/page-control.js"></script>
   <script src="scripts/weather-drag.js"></script>
   <script src="scripts/article-disclosures.js"></script>
