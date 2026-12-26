@@ -267,12 +267,37 @@ test("chat v2 ignores browser quota knobs and sends trusted provider/cap in exac
   } finally { globalThis.fetch = originalFetch; }
 });
 
+test("request cap follows trusted provider and remaining-unit budget", async () => {
+  for (const [index, [provider, limit, expectedCap]] of [
+    ["groq", 1, 240], ["groq", 2, 480], ["groq", 4, 960], ["groq", 5, 960], ["gemini", 5, 240],
+  ].entries()) {
+    const result = await chat({ message: "hello" }, {
+      HUGGY_OUTPUT_PROVIDER: provider, HUGGY_DAILY_REQUEST_LIMIT: String(limit),
+    }, `198.51.100.${index + 110}`, {
+      reply: "ok", backend_refused: false,
+      metadata: { provider, completion_token_cap: expectedCap, completion_tokens: 0 },
+    });
+    assert.equal(JSON.parse(result.calls[0].init.body).data[3], expectedCap, `${provider}, limit=${limit}`);
+    assert.equal(result.payload.metadata.worker_rate_limit.charged_units, 1);
+  }
+});
+
 test("measured usage charges ceil completion tokens per 240-token baseline, minimum one", async () => {
   for (const [index, [usage, expected]] of [[0, 1], [1, 1], [240, 1], [241, 2], [480, 2], [481, 3], [720, 3], [721, 4], [960, 4]].entries()) {
     const ip = `192.0.2.${index + 1}`;
     const result = await chat({ message: "hello" }, { HUGGY_DAILY_REQUEST_LIMIT: "4" }, ip,
       { reply: "ok", backend_refused: false, metadata: { provider: "groq", completion_token_cap: 960, completion_tokens: usage } });
     assert.equal(result.payload.metadata.worker_rate_limit.charged_units, expected, `usage=${usage}`);
+  }
+});
+
+test("fractional, negative, missing, and over-cap usage charge the full allowed cap", async () => {
+  for (const [index, usage] of [1.5, -1, undefined, 961].entries()) {
+    const metadata = { provider: "groq", completion_token_cap: 960 };
+    if (usage !== undefined) metadata.completion_tokens = usage;
+    const result = await chat({ message: "hello" }, { HUGGY_DAILY_REQUEST_LIMIT: "4" },
+      `203.0.113.${120 + index}`, { reply: "ok", backend_refused: false, metadata });
+    assert.equal(result.payload.metadata.worker_rate_limit.charged_units, 4, `usage=${usage}`);
   }
 });
 

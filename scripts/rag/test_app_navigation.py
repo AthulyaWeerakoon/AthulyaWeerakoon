@@ -10,6 +10,7 @@ from creative_policy import ACK, SAFE_REPLY, acknowledge, explicit_creative_inte
 ROOT = Path(__file__).resolve().parents[2]
 _APP_TREE = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
 _CHAT_NODE = next(node for node in _APP_TREE.body if isinstance(node, ast.FunctionDef) and node.name == "_chat_response")
+_SANITIZE_NODE = next(node for node in _APP_TREE.body if isinstance(node, ast.FunctionDef) and node.name == "_sanitize_provider_reply")
 
 
 class ModelStub:
@@ -48,7 +49,7 @@ def make_chat(reply):
         "pair_dicts": lambda value: value,
         "get_huggy": lambda: model,
     }
-    module = ast.Module(body=[_CHAT_NODE], type_ignores=[])
+    module = ast.Module(body=[_SANITIZE_NODE, _CHAT_NODE], type_ignores=[])
     exec(compile(module, str(ROOT / "app.py"), "exec"), namespace)
     chat = namespace["_chat_response"]
     chat.model = model

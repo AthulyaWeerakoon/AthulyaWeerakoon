@@ -206,6 +206,21 @@ def _rate_limit_response(exc: Exception) -> dict | None:
     }
 
 
+def _sanitize_provider_reply(message: str, reply: str, intent: str, catalogue: dict) -> str:
+    if validate_frontend_command(reply, catalogue):
+        validated = validate_frontend_command(reply, catalogue)
+        expected = match_frontend_command(message)
+        if intent == "go" and validated == expected:
+            reply = validated
+        else:
+            reply = informational_link_reply(message, catalogue) or "I can point you there—ask me to open or visit it if you'd like to go."
+    elif reply.lstrip().startswith(("/navigate", "/open-link", "/open ")):
+        reply = "I can only navigate to verified portfolio sections and catalogue links. Ask me about a destination, and I’ll help without guessing."
+    else:
+        reply = sanitize_response_links(reply, catalogue)
+    return reply
+
+
 def _chat_response(
     message: str,
     chat_history: list[dict] | dict | None = None,
@@ -274,17 +289,7 @@ def _chat_response(
             finish_reason = None
             rate_limit = getattr(huggy, "rate_limit_metadata", lambda: {})()
         reply = guard_reply(reply, creative_allowed)
-        if validate_frontend_command(reply, catalogue):
-            validated = validate_frontend_command(reply, catalogue)
-            expected = match_frontend_command(message)
-            if intent == "go" and validated == expected:
-                reply = validated
-            else:
-                reply = informational_link_reply(message, catalogue) or "I can point you there—ask me to open or visit it if you'd like to go."
-        elif reply.lstrip().startswith(("/navigate", "/open-link", "/open ")):
-            reply = "I can only navigate to verified portfolio sections and catalogue links. Ask me about a destination, and I’ll help without guessing."
-        else:
-            reply = sanitize_response_links(reply, catalogue)
+        reply = _sanitize_provider_reply(message, reply, intent, catalogue)
 
     if include_usage and (finish_reason == "length" or not reply.strip()):
         incomplete = True

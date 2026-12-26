@@ -10,6 +10,16 @@ const DEFAULT_WAKE_RETRY_AFTER_SECONDS = 3;
 
 const memoryRateLimitStore = new Map();
 
+function completionTokenCap(provider, remainingUnits) {
+  return provider === "groq" ? 240 * Math.min(4, remainingUnits || 1) : 240;
+}
+
+function chargeForCompletionUsage(usage, expectedCap, remainingUnits) {
+  return Number.isInteger(usage) && usage >= 0 && usage <= expectedCap
+    ? Math.max(1, Math.ceil(usage / 240))
+    : Math.min(4, remainingUnits);
+}
+
 const LONG_MESSAGE_REFUSALS = [
   "That message is too chunky for my tiny free-tier backpack. Ask me the short version.",
   "I respect the essay energy, but the backend has refused this one on budget grounds. Trim it and try again.",
@@ -161,9 +171,7 @@ export default {
       endpoint: route.endpoint,
       args: route.buildArgs(body, {
         provider: outputProvider,
-        completionTokenCap: outputProvider === "groq"
-          ? 240 * Math.min(4, workerRateLimit?.remainingUnits || 1)
-          : 240,
+        completionTokenCap: completionTokenCap(outputProvider, workerRateLimit?.remainingUnits),
       }),
       secretHeader,
       sharedSecret,
@@ -191,18 +199,14 @@ export default {
         const payload = upstreamResult.data;
         let charge = 1;
         if (route.endpoint === "chat_v2") {
-          const expectedCap = outputProvider === "groq"
-            ? 240 * Math.min(4, workerRateLimit.remainingUnits)
-            : 240;
+          const expectedCap = completionTokenCap(outputProvider, workerRateLimit.remainingUnits);
           if (payload?.metadata?.provider !== outputProvider || payload?.metadata?.completion_token_cap !== expectedCap) {
             upstreamResult.data = { reply: "The chat service returned an incompatible response.", backend_refused: true,
               error: "chat_contract_mismatch",
               metadata: { error: "chat_contract_mismatch", provider: outputProvider, completion_token_cap: expectedCap } };
           } else {
             const usage = payload.metadata.completion_tokens;
-            charge = Number.isInteger(usage) && usage >= 0 && usage <= expectedCap
-              ? Math.max(1, Math.ceil(usage / 240))
-              : Math.min(4, workerRateLimit.remainingUnits);
+            charge = chargeForCompletionUsage(usage, expectedCap, workerRateLimit.remainingUnits);
           }
         }
         if (shouldCountUpstreamPayload(upstreamResult.data)) {

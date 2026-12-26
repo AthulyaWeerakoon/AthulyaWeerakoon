@@ -11,6 +11,7 @@ on:
       - "rag_artifacts/**"
       - "scripts/rag/chat_gemini.py"
       - "scripts/rag/chat_groq.py"
+      - "scripts/rag/prompts.py"
       - "scripts/rag/commands.py"
       - "scripts/rag/creative_policy.py"
       - "scripts/rag/conversation.py"
@@ -86,6 +87,7 @@ jobs:
           rsync -a \
             scripts/rag/chat_gemini.py \
             scripts/rag/chat_groq.py \
+            scripts/rag/prompts.py \
             scripts/rag/commands.py \
             scripts/rag/creative_policy.py \
             scripts/rag/conversation.py \
@@ -96,6 +98,7 @@ jobs:
           find /tmp/huggy-space -maxdepth 3 -type f | sort
           test -f /tmp/huggy-space/rag/chat_gemini.py
           test -f /tmp/huggy-space/rag/chat_groq.py
+          test -f /tmp/huggy-space/rag/prompts.py
           test -f /tmp/huggy-space/rag/fetch_context.py
           test -f /tmp/huggy-space/rag/creative_policy.py
 
@@ -108,6 +111,7 @@ jobs:
           sys.path.insert(0, str(root / "rag"))
           import chat_gemini  # noqa: F401
           import chat_groq  # noqa: F401
+          import prompts  # noqa: F401
           import commands  # noqa: F401
           import conversation  # noqa: F401
           print("Space payload imports OK")

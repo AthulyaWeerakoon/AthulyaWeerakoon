@@ -68,6 +68,36 @@ test('independent catalogue validation and user-intent matching', () => {
   assert.throws(() => helpers.validateCatalogue({ ...catalogue, links: catalogue.links.slice(1) }));
 });
 
+test('pending wake delay uses backoff floor, server hints, and a 60-second cap', () => {
+  const source = fs.readFileSync('scripts/huggy-chat.js', 'utf8');
+  const anchor = '  const widget = document.getElementById("huggy-widget");';
+  assert.ok(source.includes(anchor), 'test injection anchor exists');
+  const instrumented = source.replace(anchor, '  window.__testPendingWakeDelay = pendingWakeDelay;\n' + anchor);
+  const testWindow = { location: { origin: 'https://athulyaweerakoon.xyz' } };
+  vm.runInNewContext(instrumented, {
+    window: testWindow,
+    document: { baseURI: 'https://athulyaweerakoon.xyz/', getElementById: () => null },
+    Image,
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(catalogue) }),
+    URL, console,
+  });
+
+  const delay = testWindow.__testPendingWakeDelay;
+  assert.equal(delay(0, {}), 2000);
+  assert.equal(delay(0, { retry_after_seconds: 1 }), 2000);
+  assert.equal(delay(1, { retry_after_seconds: 6 }), 6000);
+  assert.equal(delay(2, { metadata: { retry_after_seconds: 9 } }), 9000);
+  assert.equal(delay(0, { retry_after_seconds: 8, metadata: { retry_after_seconds: 20 } }), 8000);
+  assert.equal(delay(0, { retry_after_seconds: 90 }), 60000);
+  assert.equal(delay(999, {}), 60000);
+  assert.equal(delay(999, { metadata: { retry_after_seconds: 0 } }), 60000);
+  assert.equal(Number.isNaN(delay(0, { retry_after_seconds: 'invalid' })), true);
+
+  const pending = source.match(/if \(isWakeupPendingPayload\(payload\)\) \{([\s\S]*?)\n        \}/);
+  assert.ok(pending);
+  assert.match(pending[1], /const delay = pendingWakeDelay\(attempt, payload\);\s*attempt \+= 1;\s*await wait\(delay\);/);
+});
+
 test('safe inline markdown accepts exact links and keeps HTML inert', () => {
   assert.equal(helpers.formatInlineMarkdown('**bold** and *italic*', catalogue), '<strong>bold</strong> and <em>italic</em>');
   const github = 'https://github.com/AthulyaWeerakoon';

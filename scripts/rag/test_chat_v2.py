@@ -96,6 +96,7 @@ class ChatV2Test(unittest.TestCase):
     def test_length_empty_and_partial_command_outputs_are_safe_and_retain_usage(self):
         def run(reply, completion_tokens, finish_reason):
             node = next(item for item in APP_TREE.body if isinstance(item, ast.FunctionDef) and item.name == "_chat_response")
+            helper = next(item for item in APP_TREE.body if isinstance(item, ast.FunctionDef) and item.name == "_sanitize_provider_reply")
             budget = SimpleNamespace(accepted=[], rejected=[], ignored=[], accepted_words=0, rejected_words=0)
             model = SimpleNamespace(answer_with_usage=lambda *args, **kwargs: {
                 "reply": reply, "completion_tokens": completion_tokens,
@@ -119,7 +120,7 @@ class ChatV2Test(unittest.TestCase):
                 "pair_dicts": lambda value: value,
                 "get_huggy": lambda: model,
             }
-            exec(compile(ast.Module(body=[node], type_ignores=[]), str(ROOT / "app.py"), "exec"), namespace)
+            exec(compile(ast.Module(body=[helper, node], type_ignores=[]), str(ROOT / "app.py"), "exec"), namespace)
             return namespace["_chat_response"]("tell me something", include_usage=True, completion_token_cap=480)
 
         for reply, usage, reason in (("partial model text", 41, "length"), ("/navigate pro", 19, "length"), ("", 7, "stop")):
@@ -132,6 +133,17 @@ class ChatV2Test(unittest.TestCase):
                 self.assertEqual(result["metadata"]["completion_token_cap"], 480)
                 self.assertEqual(result["metadata"]["error"], "incomplete_response")
                 self.assertFalse(result["backend_refused"])
+
+    def test_provider_reply_sanitizer_preserves_command_and_link_handling(self):
+        helper = app_function("_sanitize_provider_reply", vars(commands).copy())
+        catalogue = commands.load_catalogue()
+        self.assertEqual(
+            helper("open projects", "/navigate projects", "go", catalogue),
+            commands.match_frontend_command("open projects"),
+        )
+        self.assertEqual(helper("what is the Medium link?", "/navigate projects", "info", catalogue), commands.informational_link_reply("what is the Medium link?", catalogue))
+        self.assertIn("only navigate to verified", helper("hello", "/navigate unknown", "unknown", catalogue))
+        self.assertEqual(helper("hello", "a raw answer", "unknown", catalogue), "a raw answer")
 
     def test_gradio_inputs_keep_legacy_three_and_v2_five(self):
         clicks = [node for node in ast.walk(APP_TREE) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "click"]

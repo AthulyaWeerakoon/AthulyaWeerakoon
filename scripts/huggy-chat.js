@@ -207,9 +207,7 @@
         }
 
         if (isWakeupPendingPayload(payload)) {
-          const backoff = WAKE_BACKOFF_MS[Math.min(attempt, WAKE_BACKOFF_MS.length - 1)];
-          const serverDelay = Number(payload.retry_after_seconds || payload?.metadata?.retry_after_seconds || 0) * 1000;
-          const delay = Math.min(60000, Math.max(backoff, serverDelay));
+          const delay = pendingWakeDelay(attempt, payload);
           attempt += 1;
           await wait(delay);
           continue;
@@ -269,6 +267,12 @@
       (payload?.backend_refused === true && !isWakeupPendingPayload(payload)) ||
       payload?.metadata?.error === "missing_or_invalid_cloudflare_secret_header"
     );
+  }
+
+  function pendingWakeDelay(attempt, payload) {
+    const backoff = WAKE_BACKOFF_MS[Math.min(attempt, WAKE_BACKOFF_MS.length - 1)];
+    const serverDelay = Number(payload.retry_after_seconds || payload?.metadata?.retry_after_seconds || 0) * 1000;
+    return Math.min(60000, Math.max(backoff, serverDelay));
   }
 
   function wait(delayMs) {
