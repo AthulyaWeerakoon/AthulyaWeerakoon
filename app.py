@@ -22,7 +22,10 @@ from chat_groq import (  # noqa: E402
     DEFAULT_MODEL as DEFAULT_GROQ_MODEL,
     HuggyGroq,
 )
-from commands import match_frontend_command  # noqa: E402
+from commands import (  # noqa: E402
+    classify_link_intent, informational_link_reply, load_catalogue, match_frontend_command,
+    requires_article_clarification, sanitize_response_links, validate_frontend_command,
+)
 from conversation import (  # noqa: E402
     ContextBudgetError,
     DEFAULT_COMPACT_HISTORY_WORDS,
@@ -38,6 +41,13 @@ from conversation import (  # noqa: E402
     word_count,
 )
 from rate_limits import rate_limit_payload  # noqa: E402
+from creative_policy import (  # noqa: E402
+    SAFE_REPLY as CREATIVE_SAFE_REPLY,
+    acknowledge,
+    explicit_creative_intent,
+    generic_creative_question,
+    guard_reply,
+)
 
 
 _huggy: HuggyGemini | HuggyGroq | None = None
@@ -73,13 +83,16 @@ def get_huggy():
     global _huggy
     if _huggy is None:
         provider = os.environ.get("HUGGY_PROVIDER", "groq").lower()
+        configured_output_cap = int(
+            os.environ.get("HUGGY_MAX_OUTPUT_TOKENS", str(DEFAULT_GROQ_MAX_OUTPUT_TOKENS))
+        )
         common_kwargs = {
             "artifact_dir": ROOT / "rag_artifacts",
             "chatbot_context_path": ROOT / "knowledge" / "huggy-chatbot-context.md",
             "local_files_only": env_truthy("RAG_LOCAL_FILES_ONLY"),
             "max_chunks": int(os.environ.get("HUGGY_MAX_CHUNKS", "6")),
             "score_threshold": float(os.environ.get("HUGGY_SCORE_THRESHOLD", "0.34")),
-            "max_output_tokens": int(os.environ.get("HUGGY_MAX_OUTPUT_TOKENS", str(DEFAULT_GROQ_MAX_OUTPUT_TOKENS))),
+            "max_output_tokens": configured_output_cap if provider == "groq" else min(240, configured_output_cap),
         }
         if provider == "groq":
             _huggy = HuggyGroq(
@@ -193,11 +206,30 @@ def _rate_limit_response(exc: Exception) -> dict | None:
     }
 
 
+def _sanitize_provider_reply(message: str, reply: str, intent: str, catalogue: dict) -> str:
+    if validate_frontend_command(reply, catalogue):
+        validated = validate_frontend_command(reply, catalogue)
+        expected = match_frontend_command(message)
+        if intent == "go" and validated == expected:
+            reply = validated
+        else:
+            reply = informational_link_reply(message, catalogue) or "I can point you there—ask me to open or visit it if you'd like to go."
+    elif reply.lstrip().startswith(("/navigate", "/open-link", "/open ")):
+        reply = "I can only navigate to verified portfolio sections and catalogue links. Ask me about a destination, and I’ll help without guessing."
+    else:
+        reply = sanitize_response_links(reply, catalogue)
+    return reply
+
+
 def _chat_response(
     message: str,
     chat_history: list[dict] | dict | None = None,
     long_term_context: dict | str | None = None,
+    *,
+    completion_token_cap: int = 240,
+    include_usage: bool = False,
 ) -> dict:
+    creative_allowed = explicit_creative_intent(message)
     if not message.strip():
         return _error_response(
             "Ask me something about Athulya first. I promise this works better with input."
@@ -221,17 +253,51 @@ def _chat_response(
     )
 
     rate_limit = {}
-    if command := match_frontend_command(message):
+    completion_tokens = 0 if include_usage else None
+    finish_reason = "stop" if include_usage else None
+    incomplete = False
+    provider = os.environ.get("HUGGY_PROVIDER", "groq").lower() if include_usage else "groq"
+    catalogue = load_catalogue()
+    intent = classify_link_intent(message)
+    command = match_frontend_command(message)
+    if command:
         reply = command
+    elif requires_article_clarification(message, catalogue):
+        reply = "Which Medium article do you mean? I can help with a specific title from the listed articles."
+    elif generic_creative_question(message):
+        reply = CREATIVE_SAFE_REPLY
     else:
         huggy = get_huggy()
-        reply = huggy.answer(
-            message,
-            chat_history_pairs=budgeted.accepted,
-            long_term_context=accepted_long_term_context,
-        )
-        rate_limit = getattr(huggy, "rate_limit_metadata", lambda: {})()
+        if include_usage and provider == "groq":
+            usage_result = huggy.answer_with_usage(
+                message,
+                chat_history_pairs=budgeted.accepted if creative_allowed else [],
+                long_term_context=accepted_long_term_context if creative_allowed else "",
+                max_output_tokens=completion_token_cap,
+            )
+            reply = usage_result["reply"]
+            completion_tokens = usage_result["completion_tokens"]
+            finish_reason = usage_result["finish_reason"]
+            rate_limit = usage_result["rate_limit"]
+        else:
+            reply = huggy.answer(
+                message,
+                chat_history_pairs=budgeted.accepted if creative_allowed else [],
+                long_term_context=accepted_long_term_context if creative_allowed else "",
+            )
+            completion_tokens = None
+            finish_reason = None
+            rate_limit = getattr(huggy, "rate_limit_metadata", lambda: {})()
+        reply = guard_reply(reply, creative_allowed)
+        reply = _sanitize_provider_reply(message, reply, intent, catalogue)
 
+    if include_usage and (finish_reason == "length" or not reply.strip()):
+        incomplete = True
+        reply = "I couldn't finish that answer within the response limit. Please try a shorter question."
+    if not (include_usage and incomplete):
+        reply = guard_reply(reply, creative_allowed)
+        if creative_allowed and not reply.startswith(("/open-link", "/navigate", "/open ")):
+            reply = acknowledge(reply, True)
     return {
         "reply": reply,
         "backend_refused": False,
@@ -246,6 +312,13 @@ def _chat_response(
             "max_long_term_words": MAX_LONG_TERM_WORDS,
             "long_term_context_words": word_count(accepted_long_term_context),
             "rate_limit": rate_limit,
+            **({
+                "provider": provider,
+                "completion_token_cap": completion_token_cap,
+                "completion_tokens": completion_tokens,
+                "finish_reason": finish_reason,
+                **({"error": "incomplete_response"} if incomplete else {}),
+            } if include_usage else {}),
         },
     }
 
@@ -272,6 +345,70 @@ def chat_api(
         return _error_response(
             "Huggy hit an API error before answering. Tiny free-tier dignity crisis. Try again in a moment."
         )
+
+
+def chat_v2_api(
+    message: str,
+    chat_history: list[dict] | dict | None = None,
+    long_term_context: dict | str | None = None,
+    max_output_tokens: int = DEFAULT_GROQ_MAX_OUTPUT_TOKENS,
+    expected_provider: str = "groq",
+    request: gr.Request | None = None,
+) -> dict:
+    if not _authorized(request):
+        return _unauthorized_response()
+
+    provider = os.environ.get("HUGGY_PROVIDER", "groq").lower()
+    integral_cap = (
+        max_output_tokens
+        if isinstance(max_output_tokens, int) and not isinstance(max_output_tokens, bool)
+        else int(max_output_tokens)
+        if isinstance(max_output_tokens, float) and max_output_tokens.is_integer()
+        else None
+    )
+    valid_cap = (
+        integral_cap is not None
+        and 240 <= integral_cap <= 960
+        and integral_cap % 240 == 0
+        and (provider == "groq" or integral_cap == 240)
+    )
+    if provider not in {"groq", "gemini"} or expected_provider != provider or not valid_cap:
+        refused = _error_response("The requested chat configuration is unavailable.")
+        refused["metadata"].update({
+            "provider": provider if provider in {"groq", "gemini"} else "unknown",
+            "completion_token_cap": 240,
+            "completion_tokens": None,
+            "finish_reason": None,
+            "error": "provider_or_cap_mismatch",
+        })
+        return refused
+
+    try:
+        result = _chat_response(
+            message,
+            chat_history,
+            long_term_context,
+            completion_token_cap=integral_cap,
+            include_usage=True,
+        )
+    except RuntimeError as exc:
+        result = _error_response(
+            f"{exc} Add it as a Hugging Face Space secret or local environment variable."
+        )
+    except Exception as exc:
+        if rate_limited := _rate_limit_response(exc):
+            result = rate_limited
+        elif env_truthy("HUGGY_DEBUG_ERRORS"):
+            result = _error_response(f"Huggy hit an API error before answering: {exc}")
+        else:
+            result = _error_response(
+                "Huggy hit an API error before answering. Tiny free-tier dignity crisis. Try again in a moment."
+            )
+    result["metadata"].setdefault("provider", provider)
+    result["metadata"].setdefault("completion_token_cap", integral_cap)
+    result["metadata"].setdefault("completion_tokens", None)
+    result["metadata"].setdefault("finish_reason", None)
+    return result
 
 
 def compact_context_api(
@@ -443,6 +580,10 @@ with gr.Blocks(title="Huggy") as demo:
                 chat_long_term_context = gr.JSON(label="Long-term context")
                 chat_output = gr.JSON(label="Response")
                 chat_button = gr.Button("Send")
+                chat_v2_cap = gr.Number(value=240, precision=0, label="Completion token cap")
+                chat_v2_provider = gr.Textbox(value="groq", label="Expected provider")
+                chat_v2_output = gr.JSON(label="Chat v2 response")
+                chat_v2_button = gr.Button("Send (v2)")
             with gr.Tab("Compact Context API"):
                 compact_history = gr.JSON(label="History to compact")
                 previous_context = gr.JSON(label="Previous long-term context")
@@ -454,6 +595,14 @@ with gr.Blocks(title="Huggy") as demo:
         inputs=[chat_message, chat_history, chat_long_term_context],
         outputs=chat_output,
         api_name="chat",
+        api_visibility="public",
+    )
+
+    chat_v2_button.click(
+        chat_v2_api,
+        inputs=[chat_message, chat_history, chat_long_term_context, chat_v2_cap, chat_v2_provider],
+        outputs=chat_v2_output,
+        api_name="chat_v2",
         api_visibility="public",
     )
 

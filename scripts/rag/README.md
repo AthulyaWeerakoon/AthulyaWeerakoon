@@ -16,6 +16,10 @@ This writes:
 
 Pull requests run `.github/workflows/rag-retrieval-check.yml`, which rebuilds the index into a temporary directory and runs the retrieval FAQ suite without modifying committed artifacts.
 
+## Creative Writing Disclosure
+
+Creative-writing corpus chunks are retrieved only when the current user message explicitly names Wattpad, AtleeBugs, or one of the three exact story titles. History and long-term context do not grant disclosure permission. Provider prompts omit the Wattpad catalogue entry on other turns, and candidate replies are guarded before output.
+
 ## Fetch Context
 
 ```bash
@@ -167,6 +171,8 @@ In that mode the Space still registers the `chat` and `compact_context` API endp
 The visible Gradio chat works normally in local/dev mode and receives recent session history from Gradio. It does not manage long-term compact memory by itself. The app also exposes two JSON-oriented API actions for the portfolio frontend when you want both bounded recent history and compact long-term context.
 
 Wake-up is handled entirely by the Cloudflare Worker using public GET checks for the Space root and Hugging Face runtime status; it is not a Gradio API endpoint.
+
+The backward-compatible `chat` API still accepts three inputs and keeps its 240-token default. The Worker uses a separate five-input `chat_v2` API in this order: message, history, long-term context, maximum output tokens, expected provider. Its response metadata reports the server-selected provider/cap, completion usage when Groq reports it, and finish reason. The Worker is authoritative for provider and cap values; browser quota fields are not trusted.
 
 `chat` accepts:
 

@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Iterable
 
 from commands import match_frontend_command
+from prompts import build_compaction_prompt, build_prompt
+from creative_policy import explicit_creative_intent
 from conversation import render_history, render_retrieval_query
 from rate_limits import rate_limit_payload
 
@@ -36,69 +38,6 @@ def log(message: str, verbose: bool) -> None:
 def log_elapsed(label: str, start_time: float, verbose: bool) -> None:
     log(f"{label} in {time.perf_counter() - start_time:.2f}s.", verbose)
 
-
-def build_prompt(
-    user_message: str,
-    chatbot_context: str,
-    retrieved_context: str,
-    chat_history: str = "",
-    long_term_context: str = "",
-) -> str:
-    context_block = retrieved_context if retrieved_context else "<no relevant context found>"
-    history_block = chat_history if chat_history else "<no accepted chat history>"
-    memory_block = long_term_context if long_term_context else "<no long-term context>"
-    return f"""You are answering as Huggy.
-
-CHATBOT INSTRUCTIONS:
-{chatbot_context}
-
-LONG-TERM CHAT CONTEXT:
-{memory_block}
-
-RECENT CHAT HISTORY:
-{history_block}
-
-RETRIEVED KNOWLEDGE:
-{context_block}
-
-USER MESSAGE:
-{user_message}
-
-Answer using the retrieved knowledge, chatbot instructions, and supplied chat context.
-
-For factual questions about Athulya, his work, his writing, his projects, or his portfolio, use the knowledge corpus as the source of truth. The chat context may clarify pronouns or follow-up questions, but it must not override the knowledge corpus. If a factual Athulya question is not answered by the retrieved knowledge, say that the answer is not in the current corpus.
-
-For harmless small talk, greetings, thanks, compliments, and questions about Huggy's own UI character, answer naturally from the chatbot instructions without requiring retrieved knowledge.
-
-If a frontend command is appropriate, output only the command."""
-
-
-def build_compaction_prompt(
-    chatbot_context: str,
-    previous_long_term_context: str,
-    accepted_history: str,
-    target_words: int,
-) -> str:
-    return f"""You are Huggy's memory compactor.
-
-CHATBOT INSTRUCTIONS:
-{chatbot_context}
-
-PREVIOUS LONG-TERM CHAT CONTEXT:
-{previous_long_term_context or "<none>"}
-
-CHAT HISTORY TO COMPACT:
-{accepted_history or "<none>"}
-
-Write a compact long-term context object for future Huggy replies.
-
-Rules:
-- Keep only durable facts, user preferences, unresolved tasks, and useful conversation state.
-- Do not include exact wording unless it matters.
-- Do not invent facts.
-- Do not summarize Athulya's portfolio corpus unless the user discussed it in this chat.
-- Keep it under {target_words} words.
-- Return plain text only."""
 
 
 class HuggyGroq:
@@ -147,10 +86,10 @@ class HuggyGroq:
         self.max_output_tokens = max_output_tokens
         self.last_rate_limit: dict = {}
 
-    def retrieved_context_for(self, message: str, include_scores: bool = False) -> str:
+    def retrieved_context_for(self, message: str, include_scores: bool = False, *, intent_message: str | None = None) -> str:
         started_at = time.perf_counter()
         log("Fetching relevant RAG context...", self.verbose)
-        results = self.retriever.fetch(message, self.max_chunks, self.score_threshold)
+        results = self.retriever.fetch(message, self.max_chunks, self.score_threshold, intent_message=intent_message or message)
         log_elapsed(f"Retrieved {len(results)} chunk(s)", started_at, self.verbose)
         from fetch_context import render_context
 
@@ -163,13 +102,15 @@ class HuggyGroq:
         chat_history: str = "",
         long_term_context: str = "",
         retrieval_query: str | None = None,
+        intent_message: str | None = None,
     ) -> str:
         return build_prompt(
             message,
             self.chatbot_context,
-            self.retrieved_context_for(retrieval_query or message),
+            self.retrieved_context_for(retrieval_query or message, intent_message=intent_message or message),
             chat_history=chat_history,
             long_term_context=long_term_context,
+            include_wattpad=explicit_creative_intent(intent_message or message),
         )
 
     def stream(
@@ -183,15 +124,24 @@ class HuggyGroq:
             log(f"Matched frontend command: {command}", self.verbose)
             yield command
             return
-
-        history_pairs = chat_history_pairs or []
+        from creative_policy import SAFE_REPLY, generic_creative_question, explicit_creative_intent
+        permitted = explicit_creative_intent(message)
+        if generic_creative_question(message):
+            yield SAFE_REPLY
+            return
+        history_pairs = chat_history_pairs or [] if permitted else []
+        long_term_context = long_term_context if permitted else ""
         prompt = self.prompt_for(
             message,
             chat_history=render_history(history_pairs),
             long_term_context=long_term_context,
             retrieval_query=render_retrieval_query(message, history_pairs, long_term_context),
+            intent_message=message,
         )
-        yield from self.stream_prompt(prompt)
+        text = "".join(self.stream_prompt(prompt))
+        from creative_policy import acknowledge, guard_reply
+        text = guard_reply(text, permitted)
+        yield acknowledge(text, permitted)
 
     def stream_prompt(self, prompt: str) -> Iterable[str]:
         started_at = time.perf_counter()
@@ -239,6 +189,71 @@ class HuggyGroq:
             target_words,
         )
         return "".join(self.stream_prompt(prompt)).strip()
+
+    def answer_with_usage(
+        self,
+        message: str,
+        *,
+        chat_history_pairs: list | None = None,
+        long_term_context: str = "",
+        max_output_tokens: int | None = None,
+    ) -> dict:
+        """Make one non-streaming answer call and return its own usage and headers."""
+        if command := match_frontend_command(message):
+            return {
+                "reply": command,
+                "completion_tokens": 0,
+                "finish_reason": "stop",
+                "rate_limit": {},
+            }
+        from creative_policy import SAFE_REPLY, generic_creative_question, explicit_creative_intent
+        permitted = explicit_creative_intent(message)
+        if generic_creative_question(message):
+            return {"reply": SAFE_REPLY, "completion_tokens": 0, "finish_reason": "stop", "rate_limit": {}}
+        history_pairs = (chat_history_pairs or []) if permitted else []
+        long_term_context = long_term_context if permitted else ""
+        prompt = self.prompt_for(
+            message,
+            chat_history=render_history(history_pairs),
+            long_term_context=long_term_context,
+            retrieval_query=render_retrieval_query(message, history_pairs, long_term_context),
+            intent_message=message,
+        )
+        raw_response = self.client.chat.completions.with_raw_response.create(
+            model=self.model,
+            messages=[{"role": "user", "content": prompt}],
+            max_completion_tokens=(
+                self.max_output_tokens if max_output_tokens is None else max_output_tokens
+            ),
+            temperature=0.4,
+            top_p=0.95,
+            reasoning_effort="low",
+            include_reasoning=False,
+            stream=False,
+        )
+        completion = raw_response.parse()
+        choice = completion.choices[0]
+        content = getattr(getattr(choice, "message", None), "content", None)
+        usage = getattr(getattr(completion, "usage", None), "completion_tokens", None)
+        if isinstance(usage, bool) or not isinstance(usage, int) or usage < 0:
+            usage = None
+        status_code = getattr(raw_response, "status_code", None)
+        rate_limit = rate_limit_payload(
+            getattr(raw_response, "headers", None),
+            provider="groq",
+            status_code=status_code,
+        )
+        from creative_policy import acknowledge, guard_reply
+        reply = guard_reply(content if isinstance(content, str) else "", permitted)
+        finish_reason = getattr(choice, "finish_reason", None)
+        if finish_reason != "length":
+            reply = acknowledge(reply, permitted)
+        return {
+            "reply": reply,
+            "completion_tokens": usage,
+            "finish_reason": finish_reason,
+            "rate_limit": rate_limit,
+        }
 
     def answer(
         self,

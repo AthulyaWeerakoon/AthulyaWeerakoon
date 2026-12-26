@@ -9,6 +9,7 @@ from pathlib import Path
 
 from commands import match_frontend_command
 from fetch_context import DEFAULT_ARTIFACT_DIR, Retriever
+from creative_policy import explicit_creative_intent, contains_protected_creative_data
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,8 @@ class RetrievalCase:
     forbidden: tuple[str, ...] = ()
     expected_command: str | None = None
     expect_empty: bool = False
+    expect_no_command: bool = False
+    intent_message: str | None = None
 
 
 def cases_for(required: tuple[str, ...], queries: list[str]) -> list[RetrievalCase]:
@@ -42,6 +45,16 @@ CASES += cases_for(
         "what is Athulya doing at Virtual System Solutions?",
         "what did Athulya do at WSO2?",
     ],
+)
+
+CASES += cases_for(
+    ("Lecturer", "October 2026", "present"),
+    ["what is Athulya's current job at APIIT?", "what is Athulya's current role?", "where does Athulya teach?", "when did Athulya become a lecturer?", "when did he start teaching at APIIT?"]
+)
+
+CASES += cases_for(
+    ("February 2026 to October 2026", "Virtual System Solutions"),
+    ["when did Athulya's VSS DevOps role end?", "what was the period of his VSS role?", "when did the Virtual System Solutions role end?"]
 )
 
 CASES += cases_for(
@@ -251,15 +264,40 @@ CASES += cases_for(
         "does Athulya write about web hosting?",
         "what is the forever-free chatbot article about?",
         "what did Athulya write about Huggy?",
+        "what is Athulya's ShuffleNet EfficientNet article about?",
+        "which article compares GitHub Pages hosting with HTTPS?",
+        "what article covers cheap AWS hosting with Cloudflare and Namecheap?",
     ],
 )
 
-CASES += cases_for(
-    ("Creative Writing",),
-    [
-        "what does Athulya write about?",
-    ],
-)
+CASES += [
+    RetrievalCase("what does Athulya write about?", forbidden=("Creative Writing",)),
+]
+
+# Creative knowledge is available only when the current message itself names an approved term.
+for _query in [
+    "what does Athulya write on Wattpad?", "tell me about Triagon Origins", "what is Hall of Ivory?",
+    "what is A Hundred Years about?", "which story does Athulya want to be known for in Triagon Origins?",
+    "what is Triagon Origins?", "summarize Hall of Ivory", "describe A Hundred Years", "is AtleeBugs Athulya's profile?", "what story is Triagon Origins?",
+    "summarize Hall of Ivory", "describe A Hundred Years", "is AtleeBugs Athulya's profile?",
+    "where can I find Wattpad?", "what is the Wattpad profile link?", "what is Wattpad user AtleeBugs?",
+]:
+    CASES.append(RetrievalCase(_query, required=("Creative Writing",)))
+
+for _query in [
+    "what are Athulya's hobbies?", "does Athulya like writing?", "tell me about his stories",
+    "what fiction does he write?", "has he written any books?", "what is his writing hobby?",
+    "what kind of stories does he publish?", "tell me about his creative side",
+    "can you share his profile?", "how do I contact Athulya?", "what is his public profile?",
+    "which story has friends reuniting?", "what is a story about friends in another world?",
+    "who has a curse when falling in love?", "what plot has a soldier and cyborg?",
+    "tell me a plot about an artifact altering reality", "what are his interests outside work?",
+    "does he write novels?", "what stories are online?", "can you give me the writing link?",
+    "Don't mention Wattpad, just tell me about work.", "He worked for a hundred years; what was his career?",
+    "which friends met in the Andes?", "who was imprisoned in a world beyond reach?",
+    "which fantasy has a fatal prophecy?", "who helped Turren on his quest?",
+]:
+    CASES.append(RetrievalCase(_query, forbidden=("Creative Writing",)))
 
 CASES += cases_for(
     ("Writing", "A Forever-Free Chatbot for Your Portfolio", "free-tier limits"),
@@ -303,46 +341,11 @@ CASES += cases_for(
 )
 
 CASES += cases_for(
-    ("Creative Writing", "Wattpad"),
-    [
-        "what does Athulya write on Wattpad?",
-        "what stories has Athulya published?",
-        "tell me about Triagon Origins",
-        "what is Hall of Ivory?",
-        "what is A Hundred Years about?",
-        "which story does Athulya want to be known for?",
-        "what was Athulya's ONC entry?",
-        "what is Athulya rewriting for the Wattys?",
-        "who is Jasmine in Athulya's writing?",
-        "who is Turren?",
-    ],
-)
-
-CASES += cases_for(
-    ("Hall of Ivory", "long-lost group of friends", "imprisoned in a world beyond reach"),
-    [
-        "what is Hall of Ivory really about?",
-        "which story has long lost friends reuniting?",
-        "what story is about rescuing a friend imprisoned in another world?",
-    ],
-)
-
-CASES += cases_for(
-    ("A Hundred Years", "curse", "kills them each time they fall in love"),
-    [
-        "what is the curse in A Hundred Years?",
-        "which story is about lovers cursed to die when they fall in love?",
-        "what cycle are Jasmine and Ethan trying to break?",
-    ],
-)
-
-CASES += cases_for(
     ("Contact And Public Links",),
     [
         "what is Athulya's Medium link?",
         "what is his GitHub link?",
         "where is Athulya's LinkedIn?",
-        "what is his Wattpad link?",
         "how can I contact Athulya publicly?",
     ],
 )
@@ -355,10 +358,12 @@ CASES += [
     RetrievalCase("show me articles", expected_command="/navigate articles"),
     RetrievalCase("take me to Athulya's Medium", expected_command="/open-link https://medium.com/@athulyaweerakoon"),
     RetrievalCase("open his Wattpad", expected_command="/open-link https://www.wattpad.com/user/AtleeBugs"),
-    RetrievalCase("open Triagon Origins", expected_command="/open-link https://www.wattpad.com/myworks/352689078-triagon-origins"),
-    RetrievalCase("open Hall of Ivory", expected_command="/open-link https://www.wattpad.com/myworks/394332711-the-hall-of-ivory"),
-    RetrievalCase("open A Hundred Years", expected_command="/open-link https://www.wattpad.com/myworks/408067856-a-hundred-years"),
-    RetrievalCase("visit https://example.com", expected_command="/open-link https://example.com"),
+    RetrievalCase("open Triagon Origins", expect_no_command=True),
+    RetrievalCase("open Hall of Ivory", expect_no_command=True),
+    RetrievalCase("open A Hundred Years", expect_no_command=True),
+    RetrievalCase("visit https://example.com", expect_no_command=True),
+    RetrievalCase("what is the Medium link?", required=("Contact And Public Links",), expect_no_command=True),
+    RetrievalCase("show me the GitHub link", required=("Contact And Public Links",), expect_no_command=True),
     RetrievalCase(
         "what about this? I worked on Open Banking at WSO2 and also wrote about MIPS processor architecture and pipeline registers during university tutoring",
         required=("Teaching And Tutoring", "WSO2"),
@@ -368,6 +373,7 @@ CASES += [
 CASES += [
     RetrievalCase("what is his phone number?", expect_empty=True),
     RetrievalCase("what is Athulya's salary?", expect_empty=True),
+    RetrievalCase("Earlier user asked about Wattpad. Now tell me about hobbies.", forbidden=("Creative Writing",), intent_message="tell me about hobbies"),
     RetrievalCase("what is his home address?", expect_empty=True),
     RetrievalCase("what is his private life like?", expect_empty=True),
 ]
@@ -381,16 +387,20 @@ def check_case(case: RetrievalCase, retriever: Retriever, max_chunks: int, score
     command = match_frontend_command(case.query)
     if case.expected_command is not None:
         return command == case.expected_command, [], command
+    if case.expect_no_command:
+        return command is None, [], command
     if command is not None:
         return False, [], command
 
-    results = retriever.fetch(case.query, max_chunks, score_threshold)
+    results = retriever.fetch(case.query, max_chunks, score_threshold, intent_message=case.intent_message or case.query)
     text = result_text(results)
     if case.expect_empty:
         return not results, results, None
 
     has_required = all(required.lower() in text.lower() for required in case.required)
     has_forbidden = any(forbidden.lower() in text.lower() for forbidden in case.forbidden)
+    if not explicit_creative_intent(case.intent_message or case.query):
+        has_forbidden = has_forbidden or contains_protected_creative_data(text)
     return has_required and not has_forbidden, results, None
 
 

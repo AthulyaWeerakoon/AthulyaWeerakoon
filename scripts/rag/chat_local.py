@@ -128,7 +128,10 @@ def main() -> None:
     tokenizer, model = load_model(args.model, device)
 
     def answer(message: str) -> str:
-        results = retriever.fetch(message, args.max_chunks, args.score_threshold)
+        from creative_policy import SAFE_REPLY, generic_creative_question
+        if generic_creative_question(message):
+            return SAFE_REPLY
+        results = retriever.fetch(message, args.max_chunks, args.score_threshold, intent_message=message)
         retrieved_context = render_context(results)
         if args.show_context:
             print("\n[retrieved context]")
@@ -144,7 +147,10 @@ def main() -> None:
             args.temperature,
             args.top_p,
         )
-        return reply if args.show_thinking else strip_thinking(reply)
+        reply = reply if args.show_thinking else strip_thinking(reply)
+        from creative_policy import acknowledge, explicit_creative_intent, guard_reply
+        permitted = explicit_creative_intent(message)
+        return acknowledge(guard_reply(reply, permitted), permitted)
 
     if args.message:
         print(answer(args.message))

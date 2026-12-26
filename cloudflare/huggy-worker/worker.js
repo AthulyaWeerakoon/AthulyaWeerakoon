@@ -1,11 +1,5 @@
 const DEFAULT_ALLOWED_ORIGIN = "https://athulyaweerakoon.xyz";
 const DEFAULT_SECRET_HEADER = "x-huggy-secret";
-const DEFAULT_CONTEXT_WORDS = 552;
-const DEFAULT_CONTEXT_TOKENS = 1000;
-const DEFAULT_SHARED_DAILY_REQUESTS = 1000;
-const DEFAULT_SHARED_DAILY_TOKENS = 200000;
-const DEFAULT_FAIR_USER_COUNT = 10;
-const DEFAULT_AVERAGE_OUTPUT_TOKENS = 160;
 const DEFAULT_MAX_MESSAGE_WORDS = 160;
 const DEFAULT_MAX_HISTORY_WORDS = 700;
 const DEFAULT_MAX_LONG_TERM_WORDS = 360;
@@ -15,6 +9,16 @@ const DEFAULT_UPSTREAM_START_TIMEOUT_MS = 15000;
 const DEFAULT_WAKE_RETRY_AFTER_SECONDS = 3;
 
 const memoryRateLimitStore = new Map();
+
+function completionTokenCap(provider, remainingUnits) {
+  return provider === "groq" ? 240 * Math.min(4, remainingUnits || 1) : 240;
+}
+
+function chargeForCompletionUsage(usage, expectedCap, remainingUnits) {
+  return Number.isInteger(usage) && usage >= 0 && usage <= expectedCap
+    ? Math.max(1, Math.ceil(usage / 240))
+    : Math.min(4, remainingUnits);
+}
 
 const LONG_MESSAGE_REFUSALS = [
   "That message is too chunky for my tiny free-tier backpack. Ask me the short version.",
@@ -45,6 +49,9 @@ const DAILY_LIMIT_REPLIES = [
   "The free-tier meter says we've been best friends for long enough today. Huggy will be back after reset.",
   "Huggy is cutting you off with warmth and fiscal responsibility. Daily limit reached for this IP.",
   "Tiny backend, big dreams, finite quota. You've hit today's Huggy limit for this IP.",
+  "Tiny backend, finite allowance. Huggy is done answering for today, but he will sit here dramatically for a bit.",
+  "Daily quota is gone. Huggy would love to answer, but the free-tier meter has filed a formal complaint.",
+  "Today's Huggy budget has left the chat. Try again after the reset.",
 ];
 
 const ROUTES = {
@@ -54,12 +61,14 @@ const ROUTES = {
     buildArgs: () => [],
   },
   "/api/huggy/chat": {
-    endpoint: "chat",
+    endpoint: "chat_v2",
     rateLimited: true,
-    buildArgs: (body) => [
+    buildArgs: (body, quota) => [
       String(body.message || ""),
       body.chat_history || [],
       body.long_term_context || { summary: "" },
+      quota.completionTokenCap,
+      quota.provider,
     ],
   },
   "/api/huggy/compact-context": {
@@ -117,10 +126,21 @@ export default {
       }
     }
 
+    const outputProvider = String(env.HUGGY_OUTPUT_PROVIDER || "").toLowerCase();
+    if (route.endpoint === "chat_v2" && !["groq", "gemini"].includes(outputProvider)) {
+      return jsonResponse({ reply: "Chat provider is not configured.", backend_refused: true,
+        metadata: { error: "output_provider_unconfigured", provider: "unknown" } }, 503, allowedOrigin);
+    }
+
     let workerRateLimit = null;
     if (route.rateLimited || route.quotaChecked) {
-      workerRateLimit = await checkDailyBudget(request, env, body, route.endpoint);
-      if (!workerRateLimit.allowed) {
+      try {
+        workerRateLimit = await checkDailyBudget(request, env, body, route.endpoint);
+      } catch {
+        return jsonResponse({ reply: "Quota storage is temporarily unavailable.", backend_refused: true,
+          metadata: { error: "quota_storage_unavailable" } }, 503, allowedOrigin);
+      }
+      if (!workerRateLimit.allowed && route.rateLimited) {
         const responseHeaders = corsHeaders(allowedOrigin);
         responseHeaders.set("content-type", "application/json; charset=utf-8");
         addWorkerRateLimitHeaders(responseHeaders, workerRateLimit);
@@ -149,7 +169,10 @@ export default {
     const upstreamResult = await callGradioEndpoint({
       upstreamBase,
       endpoint: route.endpoint,
-      args: route.buildArgs(body),
+      args: route.buildArgs(body, {
+        provider: outputProvider,
+        completionTokenCap: completionTokenCap(outputProvider, workerRateLimit?.remainingUnits),
+      }),
       secretHeader,
       sharedSecret,
       startTimeoutMs: positiveInt(
@@ -158,12 +181,44 @@ export default {
       ),
     });
 
+    if (route.endpoint === "compact_context" && shouldCountUpstreamPayload(upstreamResult.data) &&
+        !isCompleteCompactionPayload(upstreamResult.data)) {
+      upstreamResult.data = {
+        reply: "The chat service returned an incomplete compaction response.",
+        backend_refused: true,
+        error: "invalid_compaction_response",
+        metadata: { error: "invalid_compaction_response" },
+      };
+    }
+
     const responseHeaders = corsHeaders(allowedOrigin);
     responseHeaders.set("content-type", "application/json; charset=utf-8");
     copyRateLimitHeaders(upstreamResult.data, responseHeaders);
     if (workerRateLimit) {
       if (route.rateLimited && shouldCountUpstreamPayload(upstreamResult.data)) {
-        workerRateLimit = await commitDailyBudget(workerRateLimit);
+        const payload = upstreamResult.data;
+        let charge = 1;
+        if (route.endpoint === "chat_v2") {
+          const expectedCap = completionTokenCap(outputProvider, workerRateLimit.remainingUnits);
+          if (payload?.metadata?.provider !== outputProvider || payload?.metadata?.completion_token_cap !== expectedCap) {
+            upstreamResult.data = { reply: "The chat service returned an incompatible response.", backend_refused: true,
+              error: "chat_contract_mismatch",
+              metadata: { error: "chat_contract_mismatch", provider: outputProvider, completion_token_cap: expectedCap } };
+          } else {
+            const usage = payload.metadata.completion_tokens;
+            charge = chargeForCompletionUsage(usage, expectedCap, workerRateLimit.remainingUnits);
+          }
+        }
+        if (shouldCountUpstreamPayload(upstreamResult.data)) {
+          try {
+            workerRateLimit = await commitDailyBudget(workerRateLimit, charge);
+          } catch {
+            workerRateLimit.counted = false;
+            workerRateLimit.chargedUnits = 0;
+            upstreamResult.data.metadata ||= {};
+            upstreamResult.data.metadata.quota_storage_unavailable = true;
+          }
+        }
       }
       addWorkerRateLimitHeaders(responseHeaders, workerRateLimit);
       attachWorkerRateLimitMetadata(upstreamResult.data, workerRateLimit);
@@ -208,7 +263,7 @@ async function wakeupSpace(spaceUrl, repoId, env) {
     try { stage = JSON.parse(result.text)?.runtime?.stage; } catch { return rootTerminal ? wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502) : wakeResult("unknown", "unknown", "runtime_status_invalid", retryAfter); }
     if (["PAUSED", "BUILD_ERROR", "RUNTIME_ERROR", "CONFIG_ERROR", "NO_APP_FILE"].includes(stage)) return wakeResult("terminal", "waiting", "runtime_terminal", retryAfter, 502, stage);
     if (rootTerminal) return wakeResult("terminal", "waiting", "public_root_rejected", retryAfter, 502, stage);
-    if (stage === "RUNNING" && rootUsable) return { status: 200, retryAfter, state: "waiting", payload: { reply: "Huggy is ready.", backend_refused: false, ready: true, metadata: { runtime_stage: stage, reason: "ready" } } };
+    if (stage === "RUNNING" && rootUsable) return { status: 200, retryAfter, state: "waiting", payload: { reply: randomReply(["Hi there! I'm ready when you are.", "Hello again! Huggy is here and ready to help.", "All set and ready to chat—what's on your mind?", "Hey! I'm back, ready for your questions."]), backend_refused: false, ready: true, metadata: { runtime_stage: stage, reason: "ready" } } };
     if (["APP_STARTING", "BUILDING", "RUNNING_APP_STARTING", "RUNNING_BUILDING"].includes(stage)) return wakeResult("pending", "waking", "startup_in_progress", retryAfter, 202, stage);
     if (["SLEEPING", "STOPPED"].includes(stage)) return wakeResult("pending", "wake-requested", "wake_requested_unconfirmed", retryAfter, 202, stage);
     if (stage === "RUNNING" || typeof stage !== "string" || !stage) return wakeResult("unknown", "unknown", "runtime_stage_unknown", retryAfter);
@@ -221,7 +276,18 @@ async function wakeupSpace(spaceUrl, repoId, env) {
 
 function wakeResult(kind, state, reason, retryAfter, status = 202, stage = null) {
   const pending = status === 202;
-  return { status, state, retryAfter, payload: { reply: pending ? "Huggy is still waking up." : "Huggy is not available.", backend_refused: true, ready: false, waking: pending, ...(pending ? {} : { error: "wakeup_failed" }), metadata: { error: pending ? "upstream_waking" : "wakeup_failed", runtime_stage: stage, reason, wakeup_state: kind, ...(pending ? { retry_after_seconds: retryAfter } : {}) } } };
+  const replies = kind === "terminal"
+    ? ["My chat home is unavailable right now and needs attention.", "I can't reach my chat home; it is unavailable at the moment."]
+    : state === "waking"
+      ? ["My chat home has confirmed startup, so I'm getting ready. Please check back in a moment.", "Startup is underway at my chat home. I'm not quite ready yet, but I'm on my way."]
+      : state === "wake-requested"
+        ? ["I've asked my chat home to wake up, but it hasn't confirmed startup yet. Please try again shortly.", "A wake-up request is on its way; my chat home hasn't confirmed it is starting. Give me a moment and retry."]
+        : ["I can't confirm my chat home is starting yet. Please try again in a little while.", "My chat home hasn't confirmed its status, so I can't say I'm waking yet. Check back shortly."];
+  return { status, state, retryAfter, payload: { reply: randomReply(replies), backend_refused: true, ready: false, waking: pending, ...(pending ? {} : { error: "wakeup_failed" }), metadata: { error: pending ? "upstream_waking" : "wakeup_failed", runtime_stage: stage, reason, wakeup_state: kind, ...(pending ? { retry_after_seconds: retryAfter } : {}) } } };
+}
+
+function randomReply(replies) {
+  return replies[Math.floor(Math.random() * replies.length)];
 }
 
 async function fetchWithBodyTimeout(url, options, timeoutMs, maxBytes) {
@@ -274,53 +340,85 @@ async function callGradioEndpoint({
       },
       startTimeoutMs,
     );
-  } catch (error) {
-    return {
-      data: {
-        error: "upstream_start_request_failed",
-        status: 502,
-        body: "The Hugging Face Space could not be reached.",
-      },
-    };
+  } catch {
+    return { data: gradioNetworkFailure("start") };
   }
 
-  const startText = await startResponse.text();
   if (!startResponse.ok) {
-    return {
-      data: {
-        error: "upstream_start_failed",
-        status: startResponse.status,
-        body: safeJsonOrText(startText),
-      },
-    };
+    return { data: gradioHttpFailure(startResponse, "start") };
   }
 
+  let startText;
+  try {
+    startText = await startResponse.text();
+  } catch {
+    return { data: gradioNetworkFailure("start") };
+  }
   const startPayload = safeJsonOrText(startText);
   const eventId = startPayload && startPayload.event_id;
   if (!eventId) {
     return { data: unwrapGradioData(startPayload) };
   }
 
-  const resultResponse = await fetch(`${startUrl}/${eventId}`, {
-    method: "GET",
-    headers: {
-      accept: "text/event-stream",
-      [secretHeader]: sharedSecret,
-    },
-  });
+  let resultResponse;
+  try {
+    resultResponse = await fetch(`${startUrl}/${eventId}`, {
+      method: "GET",
+      headers: {
+        accept: "text/event-stream",
+        [secretHeader]: sharedSecret,
+      },
+    });
+  } catch {
+    return { data: gradioNetworkFailure("result") };
+  }
 
-  const resultText = await resultResponse.text();
   if (!resultResponse.ok) {
+    return { data: gradioHttpFailure(resultResponse, "result") };
+  }
+
+  let resultText;
+  try {
+    resultText = await resultResponse.text();
+  } catch {
+    return { data: gradioNetworkFailure("result") };
+  }
+  return { data: parseGradioEventStream(resultText) };
+}
+
+function gradioNetworkFailure(stage) {
+  return {
+    reply: "I couldn't reach my chat service just now. Please try again shortly.",
+    backend_refused: true,
+    error: `upstream_${stage}_request_failed`,
+    metadata: { error: `upstream_${stage}_request_failed` },
+  };
+}
+
+function gradioHttpFailure(response, stage) {
+  if (response.status === 429) {
+    const retryAfter = response.headers.get("retry-after");
+    const headers = retryAfter ? { "retry-after": retryAfter } : {};
     return {
-      data: {
-        error: "upstream_result_failed",
-        status: resultResponse.status,
-        body: safeJsonOrText(resultText),
+      reply: "My chat service is temporarily rate-limited. Please try again shortly.",
+      backend_refused: true,
+      metadata: {
+        rate_limit: {
+          error: "rate_limited",
+          provider: "huggingface-space",
+          status_code: 429,
+          headers,
+          ...(retryAfter ? { retry_after: retryAfter } : {}),
+        },
       },
     };
   }
-
-  return { data: parseGradioEventStream(resultText) };
+  return {
+    reply: "I couldn't reach my chat service just now. Please try again shortly.",
+    backend_refused: true,
+    error: `upstream_${stage}_failed`,
+    metadata: { error: `upstream_${stage}_failed` },
+  };
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -470,7 +568,7 @@ function copyRateLimitHeaders(payload, headers) {
 function shortCircuitPayload(endpoint, body, env) {
   const limits = conversationLimits(env);
 
-  if (endpoint === "chat") {
+  if (endpoint === "chat_v2" || endpoint === "chat") {
     const message = String(body.message || "").trim();
     if (!message) {
       return errorResponse("Ask me something about Athulya first. I promise this works better with input.", limits);
@@ -576,200 +674,138 @@ function normalizeLongTermContext(rawContext) {
 
 async function checkDailyBudget(request, env, body, endpoint) {
   const policy = dailyBudgetPolicy(env);
-  const ipHash = await clientKey(request);
+  const ipHash = await clientKey(request, env);
   const now = new Date();
   const key = `huggy:daily:${now.toISOString().slice(0, 10)}:${ipHash}`;
   const resetSeconds = secondsUntilNextUtcDay(now);
-  const requestedPayloadWords = requestPayloadWords(body, endpoint);
-  const requestedWeightedWords = policy.contextWords + requestedPayloadWords;
   const store = rateLimitStore(env);
-  const current = await readDailyUsage(store, key);
-  const currentPayloadWords = current.payloadWords || current.usedWords || 0;
-  const currentWeightedWords = current.weightedWords || current.usedWords || 0;
-  const currentRequests = current.requests || 0;
-  const nextPayloadWords = currentPayloadWords + requestedPayloadWords;
-  const nextWeightedWords = currentWeightedWords + requestedWeightedWords;
-  const nextRequests = currentRequests + 1;
-  const allowed =
-    nextRequests <= policy.dailyRequestLimit &&
-    nextWeightedWords <= policy.dailyWeightedWordLimit;
-  const reason =
-    nextRequests > policy.dailyRequestLimit
-      ? "daily_ip_request_limit_reached"
-      : "daily_ip_weighted_word_limit_reached";
-
-  const result = {
-    allowed,
+  const current = await readDailyUsage(store, key, env);
+  const usedUnits = current.usedUnits;
+  const remainingUnits = Math.max(0, policy.dailyUnitLimit - usedUnits);
+  return {
+    allowed: endpoint === "wakeup" || remainingUnits > 0,
     counted: false,
-    reason: allowed ? "" : reason,
     store,
     key,
-    requestLimit: policy.dailyRequestLimit,
-    requestCount: currentRequests,
-    requestedRequests: 1,
-    remainingRequests: Math.max(0, policy.dailyRequestLimit - currentRequests),
-    payloadWordLimit: null,
-    payloadWords: currentPayloadWords,
-    requestedPayloadWords,
-    remainingPayloadWords: null,
-    weightedWords: currentWeightedWords,
-    requestedWeightedWords,
-    weightedWordLimit: policy.dailyWeightedWordLimit,
-    remainingWeightedWords: Math.max(0, policy.dailyWeightedWordLimit - currentWeightedWords),
+    policy,
+    dailyUnitLimit: policy.dailyUnitLimit,
+    usedUnits,
+    remainingUnits,
+    chargedUnits: 0,
     resetSeconds,
     resetAt: new Date(now.getTime() + resetSeconds * 1000).toISOString(),
-    contextWords: policy.contextWords,
-    contextTokens: policy.contextTokens,
-    sharedDailyTokens: policy.sharedDailyTokens,
-    averageOutputTokens: policy.averageOutputTokens,
-    perUserDailyTokenBudget: policy.perUserDailyTokenBudget,
-    estimatedTokensPerWord: policy.estimatedTokensPerWord,
-    sharedDailyRequests: policy.sharedDailyRequests,
-    fairUserCount: policy.fairUserCount,
-    storage: store ? "kv" : "memory",
+    provider: String(env.HUGGY_OUTPUT_PROVIDER || "unknown").toLowerCase(),
   };
-
-  if (!allowed) {
-    return result;
-  }
-
-  result.nextRequests = nextRequests;
-  result.nextPayloadWords = nextPayloadWords;
-  result.nextWeightedWords = nextWeightedWords;
-  return result;
 }
 
-async function commitDailyBudget(rateLimit) {
-  const committed = { ...rateLimit, counted: true };
-  committed.requestCount = rateLimit.nextRequests;
-  committed.remainingRequests = Math.max(0, rateLimit.requestLimit - rateLimit.nextRequests);
-  committed.payloadWords = rateLimit.nextPayloadWords;
-  committed.remainingPayloadWords = null;
-  committed.weightedWords = rateLimit.nextWeightedWords;
-  committed.remainingWeightedWords = Math.max(
-    0,
-    rateLimit.weightedWordLimit - rateLimit.nextWeightedWords,
-  );
-  await writeDailyUsage(
-    rateLimit.store,
-    rateLimit.key,
-    {
-      requests: rateLimit.nextRequests,
-      payloadWords: rateLimit.nextPayloadWords,
-      weightedWords: rateLimit.nextWeightedWords,
-    },
-    rateLimit.resetSeconds,
-  );
-  return committed;
+async function commitDailyBudget(rateLimit, chargedUnits) {
+  const units = Math.max(1, Math.min(rateLimit.remainingUnits, chargedUnits));
+  const usedUnits = rateLimit.usedUnits + units;
+  await writeDailyUsage(rateLimit.store, rateLimit.key, { version: 2, usedUnits }, rateLimit.resetSeconds);
+  return {
+    ...rateLimit,
+    usedUnits,
+    remainingUnits: Math.max(0, rateLimit.dailyUnitLimit - usedUnits),
+    chargedUnits: units,
+    counted: true,
+  };
 }
 
 function shouldCountUpstreamPayload(payload) {
-  if (!payload || typeof payload !== "object") {
-    return false;
-  }
-  if (payload.backend_refused) {
-    return false;
-  }
-  if (payload.error) {
-    return false;
-  }
-  return true;
+  return !!payload && typeof payload === "object" && !payload.backend_refused && !payload.error;
+}
+
+function isCompleteCompactionPayload(payload) {
+  return payload?.long_term_context && typeof payload.long_term_context === "object" &&
+    typeof payload.long_term_context.summary === "string" &&
+    Array.isArray(payload.accepted_history) &&
+    Array.isArray(payload.ignored_end_history) &&
+    Array.isArray(payload.ignored_history) &&
+    payload.metadata && typeof payload.metadata === "object";
 }
 
 function dailyBudgetPolicy(env) {
-  const contextWords = positiveInt(env.HUGGY_CONTEXT_WORDS, DEFAULT_CONTEXT_WORDS);
-  const contextTokens = positiveInt(env.HUGGY_CONTEXT_TOKENS, DEFAULT_CONTEXT_TOKENS);
-  const sharedDailyRequests = positiveInt(
-    env.HUGGY_SHARED_DAILY_REQUESTS,
-    DEFAULT_SHARED_DAILY_REQUESTS,
-  );
-  const sharedDailyTokens = positiveInt(env.HUGGY_SHARED_DAILY_TOKENS, DEFAULT_SHARED_DAILY_TOKENS);
-  const fairUserCount = positiveInt(env.HUGGY_FAIR_USER_COUNT, DEFAULT_FAIR_USER_COUNT);
-  const averageOutputTokens = positiveInt(
-    env.HUGGY_AVERAGE_OUTPUT_TOKENS,
-    DEFAULT_AVERAGE_OUTPUT_TOKENS,
-  );
-  const estimatedTokensPerWord = contextTokens / contextWords;
-  const perUserDailyTokenBudget = Math.max(1, Math.floor(sharedDailyTokens / fairUserCount));
-  const computedDailyRequestLimitFromRequests = Math.max(
-    1,
-    Math.floor(sharedDailyRequests / fairUserCount),
-  );
-  const computedDailyRequestLimitFromTokens = Math.max(
-    1,
-    Math.floor(perUserDailyTokenBudget / (contextTokens + averageOutputTokens)),
-  );
-  const computedDailyRequestLimit = Math.min(
-    computedDailyRequestLimitFromRequests,
-    computedDailyRequestLimitFromTokens,
-  );
-  const outputReserveTokens = computedDailyRequestLimit * averageOutputTokens;
-  const computedDailyWeightedWordLimit = Math.max(
-    contextWords,
-    Math.floor((perUserDailyTokenBudget - outputReserveTokens) / estimatedTokensPerWord),
-  );
-  return {
-    contextWords,
-    contextTokens,
-    sharedDailyTokens,
-    averageOutputTokens,
-    perUserDailyTokenBudget,
-    estimatedTokensPerWord,
-    sharedDailyRequests,
-    fairUserCount,
-    dailyRequestLimit: positiveInt(env.HUGGY_DAILY_REQUEST_LIMIT, computedDailyRequestLimit),
-    dailyWeightedWordLimit: positiveInt(
-      env.HUGGY_DAILY_WEIGHTED_WORD_LIMIT,
-      computedDailyWeightedWordLimit,
-    ),
-  };
+  // Preserve the existing checked-in policy's effective per-IP default of 17 requests,
+  // now interpreted as 17 baseline units rather than a second weighted-word ceiling.
+  return { dailyUnitLimit: positiveInt(env.HUGGY_DAILY_REQUEST_LIMIT, 17) };
 }
 
 function rateLimitStore(env) {
   return env.HUGGY_RATE_LIMIT_KV || env["huggy-rate-limit-kv"] || null;
 }
 
-function requestPayloadWords(body, endpoint) {
-  if (endpoint === "compact_context") {
-    return (
-      countWords(body.chat_history || []) +
-      countWords(body.previous_long_term_context || body.long_term_context || {})
-    );
-  }
-
-  return (
-    countWords(body.message || "") +
-    countWords(body.chat_history || []) +
-    countWords(body.long_term_context || {})
-  );
-}
-
-async function readDailyUsage(store, key) {
+async function readDailyUsage(store, key, env) {
   if (!store) {
-    return memoryRateLimitStore.get(key) || { usedWords: 0 };
+    if (env.HUGGY_DEV_MEMORY_QUOTA !== "true") throw new Error("quota_storage_unavailable");
+    return memoryRateLimitStore.get(key) || { version: 2, usedUnits: 0 };
   }
-
   const value = await store.get(key, "json");
-  return value || { usedWords: 0 };
+  if (value === null || value === undefined) return { version: 2, usedUnits: 0 };
+  if (value && value.version === 2 && Number.isSafeInteger(value.usedUnits) && value.usedUnits >= 0 &&
+      Object.keys(value).length === 2 && Object.hasOwn(value, "usedUnits")) {
+    return { version: 2, usedUnits: value.usedUnits };
+  }
+  // Legacy records may have additional fields; only their nonnegative request
+  // count is migrated, and a malformed present record is never treated as zero.
+  if (value && !Object.hasOwn(value, "version") && Number.isSafeInteger(value.requests) && value.requests >= 0) {
+    return { version: 2, usedUnits: value.requests };
+  }
+  throw new Error("quota_storage_unavailable");
 }
 
 async function writeDailyUsage(store, key, usage, resetSeconds) {
-  const value = { ...usage, updatedAt: new Date().toISOString() };
+  const value = { version: 2, usedUnits: usage.usedUnits };
   if (!store) {
     memoryRateLimitStore.set(key, value);
     return;
   }
-
-  await store.put(key, JSON.stringify(value), {
-    expirationTtl: Math.max(60, resetSeconds + 300),
-  });
+  await store.put(key, JSON.stringify(value), { expirationTtl: Math.max(60, resetSeconds + 300) });
 }
 
-async function clientKey(request) {
-  const ip =
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for") ||
-    "local-dev";
+function workerRateLimitPayload(rateLimit) {
+  return {
+    reply: DAILY_LIMIT_REPLIES[Math.floor(Math.random() * DAILY_LIMIT_REPLIES.length)],
+    backend_refused: true,
+    accepted_history: [],
+    forwarded_history: [],
+    ignored_history: [],
+    metadata: { error: "worker_daily_rate_limited", rate_limit: rateLimitFields(rateLimit) },
+  };
+}
+
+function rateLimitFields(rateLimit) {
+  return {
+    provider: rateLimit.provider,
+    daily_unit_limit: rateLimit.dailyUnitLimit,
+    used_units: rateLimit.usedUnits,
+    remaining_units: rateLimit.remainingUnits,
+    charged_units: rateLimit.chargedUnits,
+    counted: rateLimit.counted,
+    reset_seconds: rateLimit.resetSeconds,
+    reset_at: rateLimit.resetAt,
+  };
+}
+
+function attachWorkerRateLimitMetadata(payload, rateLimit) {
+  if (!payload || typeof payload !== "object") return;
+  payload.metadata ||= {};
+  payload.metadata.worker_rate_limit = rateLimitFields(rateLimit);
+}
+
+function addWorkerRateLimitHeaders(headers, rateLimit) {
+  if (!rateLimit.allowed) headers.set("retry-after", String(rateLimit.resetSeconds));
+  headers.set("huggy-worker-ratelimit-daily-unit-limit", String(rateLimit.dailyUnitLimit));
+  headers.set("huggy-worker-ratelimit-used-units", String(rateLimit.usedUnits));
+  headers.set("huggy-worker-ratelimit-remaining-units", String(rateLimit.remainingUnits));
+  headers.set("huggy-worker-ratelimit-charged-units", String(rateLimit.chargedUnits));
+  headers.set("huggy-worker-ratelimit-counted", String(rateLimit.counted));
+  headers.set("huggy-worker-ratelimit-reset-seconds", String(rateLimit.resetSeconds));
+}
+
+async function clientKey(request, env) {
+  const ip = request.headers.get("cf-connecting-ip") ||
+    (env.HUGGY_DEV_MEMORY_QUOTA === "true" ? "local-dev" : "");
+  if (!ip) throw new Error("quota_storage_unavailable");
   const bytes = new TextEncoder().encode(ip.split(",")[0].trim());
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(hash)]
@@ -788,98 +824,6 @@ function secondsUntilNextUtcDay(now) {
     0,
   );
   return Math.max(1, Math.ceil((nextDay - now.getTime()) / 1000));
-}
-
-function workerRateLimitPayload(rateLimit) {
-  return {
-    reply: DAILY_LIMIT_REPLIES[Math.floor(Math.random() * DAILY_LIMIT_REPLIES.length)],
-    backend_refused: true,
-    accepted_history: [],
-    forwarded_history: [],
-    ignored_history: [],
-    metadata: {
-      error: "worker_daily_rate_limited",
-      rate_limit: {
-        provider: "cloudflare-worker",
-        error: rateLimit.reason,
-        counted: rateLimit.counted,
-        request_limit: rateLimit.requestLimit,
-        request_count: rateLimit.requestCount,
-        remaining_requests: rateLimit.remainingRequests,
-        payload_words: rateLimit.payloadWords,
-        requested_payload_words: rateLimit.requestedPayloadWords,
-        weighted_word_limit: rateLimit.weightedWordLimit,
-        weighted_words: rateLimit.weightedWords,
-        requested_weighted_words: rateLimit.requestedWeightedWords,
-        remaining_weighted_words: rateLimit.remainingWeightedWords,
-        reset_seconds: rateLimit.resetSeconds,
-        reset_at: rateLimit.resetAt,
-        context_words: rateLimit.contextWords,
-        context_tokens: rateLimit.contextTokens,
-        shared_daily_tokens: rateLimit.sharedDailyTokens,
-        average_output_tokens: rateLimit.averageOutputTokens,
-        per_user_daily_token_budget: rateLimit.perUserDailyTokenBudget,
-        estimated_tokens_per_word: rateLimit.estimatedTokensPerWord,
-        fair_user_count: rateLimit.fairUserCount,
-      },
-    },
-  };
-}
-
-function attachWorkerRateLimitMetadata(payload, rateLimit) {
-  if (!payload || typeof payload !== "object") {
-    return;
-  }
-  if (!payload.metadata || typeof payload.metadata !== "object") {
-    payload.metadata = {};
-  }
-  payload.metadata.worker_rate_limit = {
-    provider: "cloudflare-worker",
-    counted: rateLimit.counted,
-    request_limit: rateLimit.requestLimit,
-    request_count: rateLimit.requestCount,
-    remaining_requests: rateLimit.remainingRequests,
-    payload_words: rateLimit.payloadWords,
-    requested_payload_words: rateLimit.requestedPayloadWords,
-    weighted_word_limit: rateLimit.weightedWordLimit,
-    weighted_words: rateLimit.weightedWords,
-    requested_weighted_words: rateLimit.requestedWeightedWords,
-    remaining_weighted_words: rateLimit.remainingWeightedWords,
-    reset_seconds: rateLimit.resetSeconds,
-    reset_at: rateLimit.resetAt,
-    context_words: rateLimit.contextWords,
-    context_tokens: rateLimit.contextTokens,
-    shared_daily_tokens: rateLimit.sharedDailyTokens,
-    average_output_tokens: rateLimit.averageOutputTokens,
-    per_user_daily_token_budget: rateLimit.perUserDailyTokenBudget,
-    estimated_tokens_per_word: rateLimit.estimatedTokensPerWord,
-    fair_user_count: rateLimit.fairUserCount,
-  };
-}
-
-function addWorkerRateLimitHeaders(headers, rateLimit) {
-  if (!rateLimit.allowed) {
-    headers.set("retry-after", String(rateLimit.resetSeconds));
-  }
-  headers.set("huggy-worker-ratelimit-limit-requests", String(rateLimit.requestLimit));
-  headers.set("huggy-worker-ratelimit-used-requests", String(rateLimit.requestCount));
-  headers.set("huggy-worker-ratelimit-remaining-requests", String(rateLimit.remainingRequests));
-  headers.set("huggy-worker-ratelimit-used-payload-words", String(rateLimit.payloadWords));
-  headers.set(
-    "huggy-worker-ratelimit-requested-payload-words",
-    String(rateLimit.requestedPayloadWords),
-  );
-  headers.set("huggy-worker-ratelimit-limit-weighted-words", String(rateLimit.weightedWordLimit));
-  headers.set("huggy-worker-ratelimit-used-weighted-words", String(rateLimit.weightedWords));
-  headers.set(
-    "huggy-worker-ratelimit-requested-weighted-words",
-    String(rateLimit.requestedWeightedWords),
-  );
-  headers.set(
-    "huggy-worker-ratelimit-remaining-weighted-words",
-    String(rateLimit.remainingWeightedWords),
-  );
-  headers.set("huggy-worker-ratelimit-reset-seconds", String(rateLimit.resetSeconds));
 }
 
 function positiveInt(value, fallback) {
@@ -936,6 +880,11 @@ function corsHeaders(allowedOrigin) {
       "huggy-worker-ratelimit-requested-weighted-words",
       "huggy-worker-ratelimit-remaining-weighted-words",
       "huggy-worker-ratelimit-reset-seconds",
+      "huggy-worker-ratelimit-daily-unit-limit",
+      "huggy-worker-ratelimit-used-units",
+      "huggy-worker-ratelimit-remaining-units",
+      "huggy-worker-ratelimit-charged-units",
+      "huggy-worker-ratelimit-counted",
       "x-huggy-wakeup-state",
     ].join(", "),
     vary: "Origin",
